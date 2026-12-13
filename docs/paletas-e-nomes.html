@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paletas e nomes do app</title>
+<meta name="claude:search" content="Página com cinco paletas de cores para um app de costura, cada uma mostrada numa tela de celular de exemplo com códigos hex copiáveis. Abaixo, uma tabela compara nomes curtos para o app e se já existem na Google Play e no registro de marcas do INPI. Parece um guia de identidade visual com checagem de nomes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#1b1512);--ink:light-dark(#2e211a,#f3e9de);--mut:light-dark(#6d5a4e,#bfae9f);--line:light-dark(#e6dacb,#3a2e27);--card:light-dark(#fff,#241c17);--terra:#c4663f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:10px}
+h3{font-size:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--terra);color:#fff8ef;padding:40px 0 34px}
+header p{max-width:60ch;margin:12px 0 0;font-size:17px}
+nav{display:flex;gap:18px;margin-top:20px;flex-wrap:wrap}
+nav a{color:#fff8ef;font-weight:700}
+section{padding:44px 0}
+.lead{color:var(--mut);max-width:65ch;margin:0 0 26px}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px}
+.pal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.pal.pick{border:2px solid var(--terra)}
+.tag{display:inline-block;background:var(--terra);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.pal p{margin:6px 0 12px;color:var(--mut);font-size:15px}
+.phone{border-radius:22px;border:5px solid #1c1714;overflow:hidden;font-size:11px;height:290px;display:flex;flex-direction:column}
+.ph-top{padding:14px 10px 10px;font:600 15px Fraunces,serif}
+.ph-body{flex:1;padding:8px;display:flex;flex-direction:column;gap:7px}
+.ph-card{border-radius:10px;padding:8px;line-height:1.3}
+.ph-card b{display:block;font-size:12px}
+.stars{letter-spacing:1px;font-size:12px}
+.ph-btn{margin-top:auto;border-radius:99px;padding:8px;text-align:center;font-weight:700;font-size:12px}
+.ph-tab{display:flex;justify-content:space-around;padding:7px 0;font-size:10px}
+.sw{display:grid;gap:6px}
+.sw button{all:unset;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:3px;border-radius:10px;min-height:44px}
+.sw button:focus-visible{outline:2px solid var(--terra)}
+.sw i{width:34px;height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.12)}
+.sw span{font-size:14px;line-height:1.25}
+.sw small{display:block;color:var(--mut);font-size:13px;font-family:ui-monospace,monospace}
+@media(max-width:420px){.pal{grid-template-columns:1fr}.phone{max-width:200px}}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:14px;color:var(--mut)}
+td:first-child{font:600 19px Fraunces,serif}
+.v{display:inline-block;font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.ok{background:#dcebd3;color:#2f5a22}.mid{background:#f6e3bf;color:#7a4f08}.no{background:#f4d2c8;color:#8a2f18}
+.rec{background:var(--terra);color:#fff8ef;border-radius:20px;padding:24px;margin-bottom:24px;display:grid;gap:6px}
+.rec h3{font-size:28px}
+.notes{color:var(--mut);font-size:14px;max-width:80ch}
+.notes li{margin-bottom:6px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2e211a;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font:600 13px "Nunito Sans",sans-serif}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Cores e nome do app de costura</h1>
+<p>A paleta Linho e sálvia, a escolhida, e as outras quatro opções, cada uma numa tela de exemplo. Embaixo, os nomes checados na Google Play e no INPI. Toque numa cor para copiar o código.</p>
+<nav><a href="#paletas">Paletas</a><a href="#nomes">Nomes</a></nav>
+</div></header>
+
+<section id="paletas"><div class="wrap">
+<h2>Paletas</h2>
+<p class="lead">Cada paleta tem fundo, cor principal, cor de apoio, destaque (estrelas e alertas) e texto. A tela mostra a ficha de uma cliente com a próxima entrega.</p>
+<div class="pals" id="pals"></div>
+</div></section>
+
+<section id="nomes" style="background:var(--card);border-top:1px solid var(--line)"><div class="wrap">
+<h2>Nomes</h2>
+<div class="rec">
+<h3>Nome escolhido: Alfinete</h3><p>Alternativas de baixo risco: Ourela, Bainha, Nesga, Alfim, Pontilha e Ourelina.</p>
+<div>Ourela (a borda pronta do tecido) não tem app nem marca alguma no INPI. Bainha não tem app, e as 4 marcas antigas estão extintas ou arquivadas.</div>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Nome</th><th>Google Play (Brasil)</th><th>INPI (busca exata)</th><th>Situação</th></tr></thead>
+<tbody id="names"></tbody>
+</table>
+</div>
+<ul class="notes">
+<li>Checagem feita em 13/12/2026, buscando o nome exato na Google Play Brasil e na base de marcas do INPI (pePI). A App Store não pôde ser consultada daqui; vale olhar no iPhone antes de decidir.</li>
+<li>"Livre aparente" quer dizer que não achei conflito nessas buscas. Não substitui uma busca de anterioridade feita por especialista, que também olha nomes parecidos e domínios (.com.br).</li>
+<li>Nada foi registrado.</li>
+</ul>
+</div></section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const pals=[
+{n:'Terracota, creme e oliva',d:'Quente, artesanal, lembra tecido natural.',
+ c:{bg:['Creme','#F4EBDD'],main:['Terracota','#C4663F'],sup:['Verde oliva','#6B7445'],acc:['Mostarda','#D9A441'],ink:['Café','#3A2A20']}},
+{n:'Linho e sálvia',d:'A sua escolhida. Calma e clara, passa cuidado e capricho.',pick:1,
+ c:{bg:['Linho','#EDE4D3'],main:['Musgo','#4E6650'],sup:['Sálvia','#8FA58A'],acc:['Rosa-chá','#D7A39A'],ink:['Grafite verde','#2E3330']}},
+{n:'Ameixa e rosa antigo',d:'Elegante, puxa para ateliê de vestidos e noivas.',
+ c:{bg:['Creme rosado','#F7EEF0'],main:['Ameixa','#5B2A4A'],sup:['Rosa antigo','#D99AA5'],acc:['Dourado','#C9A15B'],ink:['Vinho escuro','#2A1622']}},
+{n:'Jeans e mostarda',d:'Prática e jovem, boa para ajustes e consertos do dia a dia.',
+ c:{bg:['Off-white','#F3F1EC'],main:['Índigo','#2F4A72'],sup:['Jeans claro','#8DA7C7'],acc:['Mostarda','#D8A23A'],ink:['Azul-noite','#1B2230']}},
+{n:'Grafite e coral',d:'Moderna e marcante, destaca bem os botões.',
+ c:{bg:['Areia','#EFE6DA'],main:['Grafite','#2B2B2E'],sup:['Verde-água','#4FA39A'],acc:['Coral','#E8735A'],ink:['Carvão','#1E1E20']}}
+];
+const role={bg:'Fundo',main:'Principal',sup:'Apoio',acc:'Destaque',ink:'Texto'};
+const phone=c=>`<div class="phone" style="background:${c.bg[1]};color:${c.ink[1]}">
+<div class="ph-top" style="background:${c.main[1]};color:${c.bg[1]}">Ana Souza</div>
+<div class="ph-body">
+<div class="ph-card" style="background:#fff8"><b>Vestido de festa</b>Entrega sex, 19/12<br>Orçamento R$ 280</div>
+<div class="ph-card" style="background:${c.sup[1]};color:#fff"><b>Medidas</b>Busto 92 · Cintura 74</div>
+<div class="stars" style="color:${c.acc[1]}">★★★★★ <span style="color:${c.ink[1]}">4,9</span></div>
+<div class="ph-btn" style="background:${c.acc[1]};color:${c.ink[1]}">Chamar no WhatsApp</div>
+</div>
+<div class="ph-tab" style="border-top:1px solid ${c.sup[1]}55"><span style="color:${c.main[1]};font-weight:700">Clientes</span><span>Agenda</span><span>Orçamentos</span></div>
+</div>`;
+document.getElementById('pals').innerHTML=pals.map(p=>`<article class="pal${p.pick?' pick':''}">
+${phone(p.c)}
+<div>${p.pick?'<span class="tag">Escolhida</span>':''}<h3>${p.n}</h3><p>${p.d}</p>
+<div class="sw">${Object.entries(p.c).map(([k,[nm,hx]])=>`<button data-hex="${hx}" aria-label="Copiar ${hx}"><i style="background:${hx}"></i><span>${role[k]}: ${nm}<small>${hx}</small></span></button>`).join('')}</div>
+</div></article>`).join('');
+
+const names=[
+['Ourela','Nenhum app com esse nome; a busca só mostra apps de costura.','Nenhuma marca encontrada.','ok','Livre aparente'],
+['Nesga','Nenhum app com esse nome.','Zero processos.','ok','Livre aparente'],
+['Alfim','Nenhum app com esse nome.','Zero processos.','ok','Livre aparente'],
+['Pontilha','Nenhum app com esse nome.','Zero processos. (8 letras)','ok','Livre aparente'],
+['Ourelina','Nenhum app com esse nome.','Zero processos. (8 letras)','ok','Livre aparente'],
+['Bainha','Nenhum app com esse nome.','4 marcas antigas (vestuário e outras), todas extintas ou arquivadas.','ok','Livre aparente'],
+['Godê','Nenhum app "Godê"; a busca confunde com "God" (apps religiosos).','Nenhuma em vigor; um pedido antigo em recurso (vestuário, classe 25) e um indeferido.','mid','Possível, mas confunde'],
+['Retrós','Nenhum app "Retrós"; a busca mostra apps "Retro".','"RETRÓS" extintas. Há "RETRO´S" em vigor na classe 09 (ótica).','mid','Possível, com cuidado'],
+['Prega','Nenhum app "Prega" exato, mas a busca é dominada por apps de pregação (PregaAI).','Não consultado.','mid','Possível, mas confunde'],
+['Linho','Nenhum app com esse nome.','Pedido "LINHO" de 04/11/2026 nas classes 42 e 09 (software), em prazo de oposição.','no','Arriscado'],
+['Alinha','Já existe o app "aLinha" (bem-estar).','"ALINHA" registrada e em vigor (classe 35) e vários pedidos recentes em andamento.','no','Arriscado'],
+['Trama','Vários apps "Trama", inclusive brasileiros (jogo de palavras, histórias interativas).','Não consultado.','no','Ocupado'],
+['Ponto','Palavra muito usada (Pontomais, Ponto Mobi, apps de ponto eletrônico).','Não consultado; genérico demais para registrar sozinho.','no','Ocupado'],
+['Pence','Não consultado.','"Pence" registrada e em vigor (classe 35).','no','Arriscado'],
+['Pala','Não consultado.','16 processos; vários em vigor, inclusive nas classes 09 e 42 (software).','no','Ocupado'],
+['Alfinete','Nenhum app com esse nome.','Em vigor nas classes 25 (roupas) e 26 (aviamentos: "Bazar Alfinete"), além da 29. Nada em 09/42. Tem 8 letras.','mid','Possível com ressalvas'],
+['Alinhavo','Não consultado.','"Alinhavo" em vigor na classe 25 (roupas, desde 2025).','no','Arriscado'],
+['Pesponto','Não consultado.','Em vigor nas classes 35 e 41 (consultoria de moda); pedido novo na classe 42 (set/2026).','no','Ocupado'],
+['Costurê','Não consultado.','"COSTURE" em vigor na classe 42 e "COSTURE +" na 35.','no','Ocupado'],
+['Remate','Já existem "Remate Web" (Brasil), "RemateFacil" e "Rematefy" (apps de leilão de gado).','18 processos; "Remate" em vigor na classe 09 (apps) desde 2021 e na 41; pedido novo na 37 (ago/2026).','no','Arriscado'],
+['Cerzi','Não consultado.','"CERZI" registrada e em vigor (classe 41, desde 2025).','no','Arriscado'],
+['Cosê','Não consultado.','"cose" registrada e em vigor na classe 42 (software).','no','Arriscado'],
+['Tecer','Já existe "Tecer Gestão Social" (app brasileiro).','18 processos; em vigor na classe 42 (software), 25 (roupas) e 35; "TECER+" pedido nas classes 09 e 42 em out/2026.','no','Ocupado'],
+['Dedal','Já existe "Dedal: tire medidas de costura", concorrente direto.','Não consultado.','no','Descartar']
+];
+document.getElementById('names').innerHTML=names.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="v ${r[3]}">${r[4]}</span></td></tr>`).join('');
+
+const t=document.getElementById('toast');let tm;
+document.getElementById('pals').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-hex]');if(!b)return;
+ try{await navigator.clipboard.writeText(b.dataset.hex);t.textContent=b.dataset.hex+' copiado'}catch(_){t.textContent='Código: '+b.dataset.hex}
+ t.style.opacity=1;clearTimeout(tm);tm=setTimeout(()=>t.style.opacity=0,1600);
+});
+}
+</script>
+</body>
+</html>

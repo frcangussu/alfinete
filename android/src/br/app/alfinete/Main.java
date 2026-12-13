@@ -1,0 +1,43 @@
+package br.app.alfinete;
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.*;
+import android.graphics.Color;
+public class Main extends Activity {
+  WebView w; ValueCallback<Uri[]> cb;
+  @Override protected void onCreate(Bundle b){
+    super.onCreate(b);
+    getWindow().setStatusBarColor(Color.parseColor("#4E6650"));
+    w=new WebView(this);
+    WebSettings s=w.getSettings();
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true);
+    w.setWebViewClient(new WebViewClient(){
+      @Override public boolean shouldOverrideUrlLoading(WebView v,String u){
+        if(u.startsWith("file:")) return false;
+        try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}
+        return true;
+      }
+    });
+    w.setWebChromeClient(new WebChromeClient(){
+      @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){
+        if(cb!=null) cb.onReceiveValue(null);
+        cb=c;
+        try{startActivityForResult(p.createIntent(),7);}catch(Exception e){cb=null;return false;}
+        return true;
+      }
+    });
+    setContentView(w);
+    if(b!=null) w.restoreState(b); else w.loadUrl("file:///android_asset/index.html");
+  }
+  @Override protected void onActivityResult(int r,int code,Intent d){
+    if(r==7&&cb!=null){cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(code,d));cb=null;}
+  }
+  @Override protected void onSaveInstanceState(Bundle o){super.onSaveInstanceState(o);w.saveState(o);}
+  @Override public void onBackPressed(){
+    w.evaluateJavascript("window.alfBack?String(alfBack()):'false'",new ValueCallback<String>(){
+      public void onReceiveValue(String v){ if(v==null||!v.contains("true")) Main.super.onBackPressed(); }
+    });
+  }
+}

@@ -1,0 +1,117 @@
+# Alfinete: definições do app
+
+13/12/2026 · Fernando
+
+## Resumo
+
+O Alfinete é um app de celular que liga costureiras e clientes em todo o Brasil. Para a costureira, ele guarda os dados e as medidas de cada cliente, a agenda de entregas e os orçamentos peça a peça, com fotos. Para a cliente, ele ajuda a encontrar uma costureira e a avaliá-la. Já existe um protótipo navegável para testar com outras pessoas (veja a última seção). As decisões abaixo foram registradas em 13/12/2026.
+
+## Público e modelo de negócio
+
+O Alfinete é um marketplace nacional, grátis para clientes e pago pelas costureiras com uma assinatura.
+
+| Item | Definição |
+| --- | --- |
+| Alcance | Brasil inteiro |
+| Quem usa | Várias costureiras e vários clientes; a cliente escolhe a costureira |
+| Perfis no app | Cliente e costureira |
+| Quem paga | Só a costureira, por assinatura |
+| Cliente | Usa de graça |
+| Plataforma | Somente celular |
+
+## Funcionalidades definidas
+
+Cada funcionalidade abaixo foi decidida e já pode ser testada no protótipo.
+
+| Funcionalidade | Como funciona | Quem usa |
+| --- | --- | --- |
+| Ficha da cliente | Dados de contato e medidas padrão de costura (busto, cintura, quadril, ombro, braço, entrepernas, comprimento da calça e outras) | Costureira |
+| Medidas | Quem tira as medidas é a costureira; a cliente só as consulta | Costureira e cliente |
+| Conferência das medidas | De tempos em tempos o app pergunta à cliente se as medidas mudaram. Se ela disser que sim, a costureira recebe um alerta para conferir no próximo atendimento | Cliente e costureira |
+| Agenda de entregas | Tela com as entregas do dia, as peças prontas e o valor a receber, com os atrasos em destaque | Costureira |
+| Orçamento | Em etapas: cliente, peças e serviços, data de entrega e envio pelo WhatsApp. Cada peça pode ter vários serviços. Não precisa da aprovação da cliente | Costureira |
+| Fotos | Foto de cada peça do orçamento | Costureira |
+| Avaliação | De 1 a 5 estrelas, feita pela cliente quando o serviço termina | Cliente |
+| Busca de costureiras | Por localização, especialidade e número de estrelas | Cliente |
+| Contato | Botão de WhatsApp com link direto, para a cliente e a costureira começarem a conversa | Cliente e costureira |
+
+## Orçamento, entrega e avisos
+
+O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, antes do envio à cliente.
+
+1. **Cliente:** a costureira escolhe uma cliente cadastrada ou cadastra uma nova.
+2. **Peças e serviços:** cada peça (vestido, calça, saia etc.) pode ter um ou mais serviços, por exemplo barra, troca de forro e ajuste de cintura. Cada peça pode ter uma foto.
+3. **Data de entrega:** o app sugere uma data e a costureira pode trocar por outra.
+4. **Revisar e enviar:** o app mostra o texto que a cliente vai receber e a costureira envia pelo WhatsApp. Também dá para salvar sem enviar.
+
+### Serviços e preços padrão
+
+- O app já vem com serviços comuns: barra, barra italiana, ajuste de cintura, ajuste lateral, ajuste de mangas, troca de forro, troca de zíper, troca de botões, pences, encurtar alças, prova extra e peça sob medida.
+- A costureira cadastra o valor padrão de cada serviço, e também pode incluir, renomear ou remover serviços.
+- No orçamento, ao escolher o serviço, o valor padrão aparece já preenchido e pode ser alterado ali mesmo.
+- Se o serviço não estiver na lista, a costureira digita o nome dele no próprio orçamento.
+
+### Regras da data de entrega
+
+- A data sugerida tem prazo mínimo de 3 dias úteis.
+- O app sugere o dia menos cheio, ou seja, com menos entregas já marcadas, entre os 8 primeiros dias úteis a partir desse prazo. No empate, vale o dia mais próximo.
+- A costureira pode escolher qualquer outra data, desde que seja dia útil a partir do próximo dia útil. Exemplo: se hoje é sexta-feira, dia 10, a primeira data possível é segunda-feira, dia 13.
+- Sábados, domingos e feriados nacionais ficam bloqueados. Os feriados são calculados todo ano, inclusive os de data móvel.
+- A mesma regra vale quando a costureira muda a data de um pedido já salvo.
+
+### Peças finalizadas e avisos à cliente
+
+- A costureira marca cada peça como finalizada, uma a uma. A cliente recebe um aviso a cada peça.
+- Quando todas as peças ficam prontas, o pedido passa para Pronto sozinho. A cliente recebe uma notificação no celular e, ao abrir o app, vê uma mensagem central em destaque.
+- Depois da entrega, a costureira marca o pedido como entregue e a cliente pode avaliar.
+
+### Agenda do dia
+
+A costureira tem uma tela com as entregas do dia. Ela mostra quantas entregas há, quantas peças estão prontas e o valor a receber. Cada entrega tem atalho para o WhatsApp da cliente e para marcar como entregue. Dá para passar de um dia útil para outro, e os pedidos atrasados aparecem logo abaixo.
+
+## O que fica fora
+
+- Chat dentro do app: as conversas acontecem pelo WhatsApp.
+- Aprovação do orçamento pela cliente.
+- Versão para computador ou tablet: o app é só para celular.
+
+## Nome e marca
+
+O nome escolhido é **Alfinete**, decidido em 13/12/2026, com risco médio de conflito de marca. A regra era um nome curto, de no máximo 8 letras.
+
+- No INPI há marcas "Alfinete" em vigor nas classes 25 (roupas), 26 (aviamentos) e 29.
+- Não foi encontrado registro nas classes 09 (software) e 42 (serviços de tecnologia), que são as do app.
+- Não há app com esse nome na Google Play no Brasil. A App Store não foi consultada.
+- Antes de lançar, vale pedir a um advogado de marcas a confirmação do risco e o pedido de registro nas classes 09 e 42.
+
+A busca foi feita em 13/12/2026, com termo exato, no pePI do INPI e na Google Play. Ela não substitui uma análise jurídica.
+
+## Paleta de cores: Linho e sálvia
+
+A paleta escolhida é a "Linho e sálvia": fundo claro de linho, verde musgo como cor principal e rosa-chá só para destaques.
+
+| Cor | Nome | Código | Onde usar |
+| --- | --- | --- | --- |
+|  | Linho | #EDE4D3 | Fundo das telas |
+|  | Musgo | #4E6650 | Cor principal: topo, botões e marca |
+|  | Sálvia | #8FA58A | Apoio: avatares, barras de progresso e detalhes |
+|  | Rosa-chá | #D7A39A | Destaque: estrelas e botão do WhatsApp |
+|  | Grafite | #2E3330 | Texto |
+
+## Protótipo e suposições a validar
+
+O protótipo navegável está em [Alfinete protótipo](https://claude.ai/artifact/VUsseto3tU46sjx5Ehppas). Ele abre no celular, permite trocar entre os perfis cliente e costureira no topo da tela e usa dados fictícios. O que cada pessoa faz fica salvo só no navegador ou no celular dela. Também há uma versão para Android, um arquivo APK que pode ser enviado pelo WhatsApp e instalado fora da Play Store. No protótipo, a notificação no celular é simulada dentro do app.
+
+As suposições abaixo foram usadas no protótipo e ainda precisam ser decididas pelos sócios:
+
+- [ ] A pergunta "suas medidas mudaram?" aparece para a cliente a cada 30 dias.
+- [ ] A assinatura da costureira custa R$ 29,90 por mês, com 30 dias grátis.
+- [ ] O pedido passa por quatro etapas: orçado, em costura, pronto e entregue.
+- [ ] A localização usa cidade e bairro, sem GPS.
+- [ ] Cada cliente tem uma única ficha de medidas, tirada pela costureira que a atende.
+- [ ] Quando a cliente procura uma costureira nova, o primeiro contato é pelo WhatsApp, e é a costureira quem cadastra a cliente.
+- [ ] Especialidades usadas na busca: ajustes e consertos, vestidos de festa, noivas, roupas sob medida, alfaiataria, moda praia, infantil e uniformes.
+- [ ] Feriados bloqueados: os nacionais (inclusive Sexta-feira Santa e Consciência Negra), mais Carnaval e Corpus Christi, que são pontos facultativos. Feriados estaduais e municipais ainda não entram.
+- [ ] O "dia menos cheio" é medido pelo número de entregas marcadas no dia, não pelo número de peças.
+- [ ] A costureira nunca entrega em sábado, domingo ou feriado.
+- [ ] Um serviço novo digitado no orçamento vale só para aquele orçamento e não entra na lista de preços padrão.

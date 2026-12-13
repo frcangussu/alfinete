@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alfinete protótipo</title>
+<meta name="claude:search" content="Protótipo navegável do Alfinete, um aplicativo de celular que liga costureiras e clientes. Dá para testar como cliente (buscar costureiras por cidade, especialidade e estrelas, acompanhar pedidos e peças finalizadas, receber avisos, avaliar) ou como costureira (agenda de entregas do dia, fichas com medidas, orçamento em etapas com várias peças e serviços, preços padrão, data de entrega sugerida em dias úteis, envio pelo WhatsApp). Visual em tons de linho e verde musgo, com dados fictícios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EDE4D3,#181b19);--out:light-dark(#d8ceba,#0e100f);--card:light-dark(#F8F3EA,#232824);--ink:light-dark(#2E3330,#EDE4D3);--mute:light-dark(#5c625c,#aab0a6);--musgo:#4E6650;--mt:light-dark(#4E6650,#a9c2a5);--salvia:#8FA58A;--sal2:light-dark(#dde5d7,#2d3a2f);--rosa:#D7A39A;--rosa2:light-dark(#f3ddd7,#4a302b);--rt:light-dark(#8a4a40,#f0c4bb);--line:light-dark(rgba(46,51,48,.14),rgba(237,228,211,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--out);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.phone{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column}
+@media(min-width:480px){.phone{box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.18)}}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--musgo);color:#EDE4D3}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;flex:1}
+.seg{display:flex;background:rgba(0,0,0,.2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#EDE4D3;font:600 14px Figtree,sans-serif;padding:0 12px;border-radius:999px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#EDE4D3;color:#2E3330}
+.top .ic{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(237,228,211,.55);background:none;color:#EDE4D3;font:700 17px Figtree,sans-serif;cursor:pointer}
+main{flex:1;padding:16px 16px 28px}
+#tabs{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{position:relative;border:0;background:none;color:var(--mute);font:600 12px Figtree,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;min-height:58px;cursor:pointer}
+#tabs button[aria-current=page]{color:var(--mt)}
+#tabs svg{width:24px;height:24px}
+#tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--rosa);color:#2E3330;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:17px}
+h1{font-size:30px;line-height:1.08;margin:4px 0 14px;font-weight:800;letter-spacing:-.015em}
+h2{font-size:18px;margin:24px 0 10px;font-weight:700}
+p{margin:6px 0}
+.hero{background:var(--musgo);color:#EDE4D3;margin:-16px -16px 16px;padding:18px 16px 0}
+.hero h1{margin:0 0 4px}
+.hero p{margin:0 0 12px;opacity:.9}
+.tape{display:block;width:calc(100% + 32px);margin:0 -16px;height:30px}
+.card{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--line);margin-bottom:10px}
+button.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 15px Figtree,sans-serif;cursor:pointer;text-decoration:none;background:var(--musgo);color:#fff;white-space:nowrap}
+.btn svg{width:20px;height:20px}
+.btn.sec{background:var(--sal2);color:var(--mt)}
+.btn.wa{background:var(--rosa);color:#2E3330}
+.btn.full{width:100%;margin-top:6px}
+.btn.ico{width:44px;padding:0}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px}
+.row{display:flex;gap:12px;align-items:center}
+.sp{flex:1}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--sal2);color:var(--mt)}
+.tag.rosa,.st.pronto{background:var(--rosa2);color:var(--rt)}
+.sup{font-size:13px;font-weight:700;color:var(--rt);background:var(--rosa2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.stars{display:inline-flex;gap:1px;vertical-align:-2px}
+.stars svg{width:16px;height:16px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--salvia)}
+.av.lg{width:72px;height:72px;font-size:26px;background:var(--rosa);color:#2E3330}
+.ph{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.lg{width:76px;height:76px}
+.steps,.wz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+.steps i,.wz i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on,.wz .on i{background:var(--salvia)}
+.wz{margin:0 0 16px}.wz span{font-size:13px;color:var(--mute);font-weight:600}.wz .on span{color:var(--mt)}
+.steplab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);margin-top:4px}
+.ask{background:var(--card);border:2px solid var(--salvia)}
+.alert{background:var(--rosa2);border-color:transparent}
+.ready{background:var(--musgo);color:#EDE4D3;border:0}
+.st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--sal2);color:var(--mt)}
+.st.concluido{background:var(--line);color:var(--mute)}
+label.f{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select,textarea{font:16px Figtree,sans-serif;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--musgo)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.med{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.med input{text-align:right}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+button.li{width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.week{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.day{flex:none;scroll-snap-align:start;width:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 0;text-align:center;font:600 13px Figtree,sans-serif;cursor:pointer}
+.day b{display:block;font-size:21px;line-height:1.2}
+.day:disabled{opacity:.45;cursor:default;background:transparent;border-style:dashed}
+.dots{display:flex;justify-content:center;gap:3px;height:7px;margin-top:3px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--rosa)}
+.day[aria-pressed=true]{background:var(--musgo);color:#fff;border-color:var(--musgo)}
+.big{font-size:28px;font-weight:800;line-height:1.15}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kpis div{background:var(--card);border-radius:14px;padding:10px 12px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.kpis b{display:block;font-size:21px;color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mt);font:700 15px Figtree,sans-serif;padding:0;min-height:44px;cursor:pointer}
+.back svg{width:20px;height:20px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.sl{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);padding:2px 0}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding-top:12px;border-top:1px solid var(--line)}
+.fi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:6px;align-items:center;margin-top:8px}
+.sv .x{border:0;background:none;color:var(--mute);font:700 22px Figtree,sans-serif;min-height:44px;cursor:pointer}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.upl{flex:none;width:76px;height:76px;border-radius:12px;border:1.5px dashed var(--salvia);background:none;color:var(--mt);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:600 12px Figtree,sans-serif;overflow:hidden;padding:0}
+.upl img{width:100%;height:100%;object-fit:cover}
+.upl svg{width:24px;height:24px}
+.upl .ph{width:100%;height:100%;border-radius:0}
+.plan{background:var(--musgo);color:#EDE4D3;border:0}
+.plan ul{margin:8px 0;padding-left:20px}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dgrid button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 2px;font:600 13px Figtree,sans-serif;cursor:pointer;text-align:center;min-height:64px}
+.dgrid button b{display:block;font-size:17px}
+.dgrid button[aria-pressed=true]{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.dgrid button.sug{box-shadow:inset 0 0 0 2px var(--rosa)}
+.bubble{background:light-dark(#fff,#2b302c);border-radius:4px 16px 16px 16px;padding:12px 14px;white-space:pre-wrap;font-size:15px;box-shadow:0 1px 0 var(--line);overflow-wrap:anywhere}
+.wabg{background:light-dark(#e4dccd,#141715);border-radius:16px;padding:14px}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--salvia)}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet.mid{align-items:center;padding:16px}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(20,24,21,.55)}
+.panel{position:relative;width:100%;max-width:440px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.mid .panel{border-radius:22px;max-width:400px;text-align:center;padding:26px 20px 20px}
+.panel h1{font-size:26px}
+.panel ul{padding-left:20px;text-align:left}
+.okc{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:var(--musgo);display:grid;place-items:center}
+.okc svg{width:46px;height:46px;color:#EDE4D3}
+.rate{display:flex;justify-content:center;gap:4px;margin:10px 0 4px}
+.rate button{width:54px;height:54px;border:0;background:none;cursor:pointer;padding:5px;border-radius:12px}
+.rate svg{width:100%;height:100%}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#2E3330;color:#EDE4D3;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;width:max-content;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#push{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 16px));z-index:40;background:light-dark(#fbf8f2,#2b302c);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;border:0;font:inherit;text-align:left;cursor:pointer}
+#push[hidden]{display:none}
+#push .pi{flex:none;width:36px;height:36px;border-radius:10px;background:var(--musgo);display:grid;place-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.nav2{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:12px}
+.nav2 .btn{padding:0}
+.nav2 div{text-align:center}
+.nav2 b{display:block;font-size:19px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+ <header class="top">
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 11.5L3 21" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="6" fill="#D7A39A"/><circle cx="13" cy="7" r="1.8" fill="#f3ddd7"/></svg>Alfinete</div>
+  <div class="seg" aria-label="Testar como"><button id="b-cli" data-act="perfil" data-v="cliente">Cliente</button><button id="b-cos" data-act="perfil" data-v="costureira">Costureira</button></div>
+  <button class="ic" id="b-info" data-act="sobre" aria-label="Sobre o protótipo">?</button>
+ </header>
+ <main id="app"><p>Carregando o protótipo…</p></main>
+ <nav id="tabs" aria-label="Menu"></nav>
+</div>
+<button id="push" hidden data-act="pushAbrir"></button>
+<div id="sheet" class="sheet" hidden><div class="scrim" data-act="fechar"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+{
+const KEY='alfinete-v2';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const T=new Date();T.setHours(0,0,0,0);
+const dia=o=>{const d=new Date(T);d.setDate(d.getDate()+o);return ymd(d)};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=s=>Math.round((pd(s)-T)/864e5);
+const DW=['dom','seg','ter','qua','qui','sex','sáb'];
+const DWL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const fd=s=>{const d=pd(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
+const fdl=s=>`${fd(s)}/${pd(s).getFullYear()}`;
+const fdx=s=>`${DWL[pd(s).getDay()]}, ${fdl(s)}`;
+const rel=s=>{const n=diff(s);return n===0?'Hoje':n===1?'Amanhã':n===-1?'Ontem':n<0?`há ${-n} dias`:`${DW[pd(s).getDay()]}, ${fd(s)}`};
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const first=n=>n.split(' ')[0];
+const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const fmtWa=s=>s.length>=12?`(${s.slice(2,4)}) ${s.slice(4,s.length-4)}-${s.slice(-4)}`:s;
+const waLink=(n,m)=>`https://wa.me/${n}?text=${encodeURIComponent(m)}`;
+
+/* Dias úteis e feriados nacionais */
+const pascoa=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)};
+const FER={};
+const feriados=y=>{if(FER[y])return FER[y];const o={};[['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência do Brasil'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].forEach(([md,n])=>o[`${y}-${md}`]=n);const e=ymd(pascoa(y));[[-48,'Carnaval'],[-47,'Carnaval'],[-2,'Sexta-feira Santa'],[60,'Corpus Christi']].forEach(([x,n])=>o[addD(e,x)]=n);return FER[y]=o};
+const feriado=s=>feriados(+s.slice(0,4))[s];
+const util=s=>{const w=pd(s).getDay();return w!==0&&w!==6&&!feriado(s)};
+const proxUtil=(s,n)=>{let d=s,c=0;while(c<n){d=addD(d,1);if(util(d))c++}return d};
+const antUtil=s=>{let d=addD(s,-1);while(!util(d))d=addD(d,-1);return d};
+const hojeUtil=()=>util(dia(0))?dia(0):proxUtil(dia(0),1);
+const minEnt=()=>proxUtil(dia(0),1);
+const valida=s=>{if(!s)return 'Escolha uma data';if(s<minEnt())return `A data mínima é ${fdx(minEnt())}`;if(feriado(s))return `${fd(s)} é feriado (${feriado(s)})`;if(!util(s))return `${fd(s)} cai no fim de semana`;return ''};
+
+const ESP=['Ajustes e consertos','Vestidos de festa','Noivas','Roupas sob medida','Alfaiataria','Moda praia','Infantil','Uniformes'];
+const CID=['São Paulo, SP','Rio de Janeiro, RJ','Belo Horizonte, MG','Recife, PE','Porto Alegre, RS','Curitiba, PR','Salvador, BA'];
+const PECAS=['Vestido','Calça','Saia','Camisa','Blazer','Blusa','Outro'];
+const KIND={Vestido:'vestido','Calça':'calca',Saia:'saia',Camisa:'camisa',Blazer:'blazer',Blusa:'blusa',Outro:'blusa'};
+const MED=[['busto','Busto'],['cintura','Cintura'],['quadril','Quadril'],['ombro','Ombro a ombro'],['pescoco','Pescoço'],['costas','Largura das costas'],['braco','Comprimento do braço'],['punho','Punho'],['altBusto','Altura do busto'],['cintJoelho','Cintura ao joelho'],['entrepernas','Entrepernas'],['calca','Comprimento da calça'],['coxa','Coxa'],['altura','Altura total']];
+const MUD=['Ganho de peso','Perda de peso','Gravidez ou pós-parto','Outro motivo'];
+const STL={costura:'Em costura',pronto:'Pronto',concluido:'Entregue'};
+const STI={costura:1,pronto:2,concluido:3};
+const GARM={vestido:'M24 6h12l1 9 9 39H14l9-39z',calca:'M17 6h26l3 48H35L30 24l-5 30H14z',saia:'M19 10h22l9 40H10z',camisa:'M23 7l7 5 7-5 13 8-5 10-6-3v32H21V22l-6 3-5-10z',blazer:'M22 7l8 14 8-14 12 8-4 11-6-3v31H20V23l-6 3-4-11z',blusa:'M22 9l8 4 8-4 12 7-4 9-6-3v24H20V22l-6 3-4-9z'};
+const COR={vestido:['#D7A39A','#f4e6e1'],calca:['#5a6f8f','#e3e8ef'],saia:['#b98a4e','#f2e9da'],camisa:['#f7f6f1','#d9e3ec'],blazer:['#3d3f44','#e9e7e2'],blusa:['#8FA58A','#e8ede3']};
+const ph=(peca,c,bg)=>{const k=KIND[peca]||'blusa';return {k,c:c||COR[k][0],bg:bg||COR[k][1]}};
+
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',ruler:'<rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.4 3.4-5 7-5s6.2 1.6 7 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.2 4 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.2 8.8c.2 2.9 3 5.6 6 6l.9-1.6-2-1-1 .9c-1-.5-1.9-1.4-2.3-2.4l.9-1-1-2z" stroke-width="1.4"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const STAR='M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z';
+const stars=n=>`<span class="stars" aria-label="${String(n).replace('.',',')} de 5 estrelas">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24"><path d="${STAR}" fill="${i<=Math.round(n)?'var(--rosa)':'var(--line)'}"/></svg>`).join('')}</span>`;
+const nota=c=>c.av.length?c.av.reduce((s,a)=>s+a.e,0)/c.av.length:0;
+const nf=n=>n.toFixed(1).replace('.',',');
+const tapeSvg=()=>{let t='';for(let x=6;x<800;x+=10)t+=`<line x1="${x}" y1="6" x2="${x}" y2="${x%50===6?20:13}" stroke="#2E3330" stroke-opacity=".55" stroke-width="1.3"/>`;return `<svg class="tape" viewBox="0 0 400 30" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect y="4" width="800" height="22" fill="#D7A39A"/>${t}</svg>`};
+
+function seed(){
+ const av=a=>a.map(([nome,e,t,o])=>({nome,e,t,d:dia(o)}));
+ const m=(b,x)=>{const o={};MED.forEach(([k],i)=>o[k]=b[i]?b[i]+(i<3?x:Math.round(x/3)):0);return o};
+ const base=[92,74,100,38,34,36,58,15,25,58,76,102,56,165];
+ const pc=(peca,servs,done,c,bg)=>({peca,f:ph(peca,c,bg),done:!!done,servs:servs.map(([nome,v])=>({nome,v}))});
+ const D0=hojeUtil();
+ return {visto:false,
+ serv:[['Barra',25],['Barra italiana',30],['Ajuste de cintura',40],['Ajuste lateral',35],['Ajuste de mangas',50],['Troca de forro',90],['Troca de zíper',35],['Troca de botões',20],['Pences',30],['Encurtar alças',20],['Prova extra',80],['Peça sob medida',350]].map(([nome,v],i)=>({id:'s'+i,nome,v})),
+ cost:[
+  {id:'c1',nome:'Cida Ferreira',bairro:'Vila Mariana',cidade:'São Paulo, SP',km:1.2,esp:['Ajustes e consertos','Vestidos de festa','Noivas'],wa:'5511955550101',min:20,bio:'Costuro há mais de 25 anos. Ajustes rápidos e vestidos de festa com prova marcada.',hor:'Seg a sex, 9h às 18h',av:av([['Roberto L.',5,'Barra da calça entregue no dia combinado.',-12],['Juliana S.',4,'Saia ficou ótima, só atrasou um dia.',-55],['Patrícia R.',5,'Fez meu vestido de madrinha, ficou lindo.',-90],['Ana Paula M.',5,'Muito caprichosa e atenciosa.',-130]]),plano:{status:'Ativo',prox:dia(28),desde:dia(-210)}},
+  {id:'c2',nome:'Rosângela Alves',bairro:'Pinheiros',cidade:'São Paulo, SP',km:3.8,esp:['Roupas sob medida','Alfaiataria'],wa:'5511955550102',min:60,bio:'Ateliê de roupas sob medida e alfaiataria feminina.',hor:'Ter a sáb, 10h às 19h',av:av([['Juliana S.',4,'Blazer bem acabado.',-30],['Márcia T.',5,'Perfeita no corte.',-70],['Lia F.',4,'',-100]])},
+  {id:'c3',nome:'Marta Oliveira',bairro:'Mooca',cidade:'São Paulo, SP',km:6.5,esp:['Ajustes e consertos','Uniformes','Infantil'],wa:'5511955550103',min:15,bio:'Consertos do dia a dia e uniformes escolares.',hor:'Seg a sáb, 8h às 17h',av:av([['Paulo C.',4,'Rápida e preço justo.',-20],['Sônia M.',3,'Bom serviço, demorou um pouco.',-80]])},
+  {id:'c4',nome:'Neide Santos',bairro:'Copacabana',cidade:'Rio de Janeiro, RJ',esp:['Moda praia','Ajustes e consertos'],wa:'5521955550104',min:20,bio:'Biquínis e saídas de praia sob encomenda.',hor:'Seg a sex, 9h às 17h',av:av([['Carla B.',5,'Biquíni ficou perfeito.',-15],['Renata P.',5,'',-60]])},
+  {id:'c5',nome:'Lúcia Pereira',bairro:'Savassi',cidade:'Belo Horizonte, MG',esp:['Noivas','Vestidos de festa'],wa:'5531955550105',min:120,bio:'Vestidos de noiva e de festa com até três provas.',hor:'Com hora marcada',av:av([['Débora A.',5,'Meu vestido de noiva foi um sonho.',-40],['Fernanda L.',4,'',-110]])},
+  {id:'c6',nome:'Tereza Gomes',bairro:'Boa Viagem',cidade:'Recife, PE',esp:['Ajustes e consertos','Roupas sob medida'],wa:'5581955550106',min:20,bio:'Ajustes e peças sob medida em linho e algodão.',hor:'Seg a sex, 8h às 18h',av:av([['Joana V.',4,'Gostei do acabamento.',-25]])},
+  {id:'c7',nome:'Sandra Costa',bairro:'Moinhos de Vento',cidade:'Porto Alegre, RS',esp:['Alfaiataria','Roupas sob medida'],wa:'5551955550107',min:80,bio:'Alfaiataria masculina e feminina.',hor:'Ter a sex, 9h às 18h',av:av([['Eduardo K.',5,'Terno impecável.',-35],['Rita S.',5,'',-75]])},
+  {id:'c8',nome:'Kátia Ribeiro',bairro:'Batel',cidade:'Curitiba, PR',esp:['Infantil','Ajustes e consertos'],wa:'5541955550108',min:15,bio:'Roupas infantis e fantasias.',hor:'Seg a sex, 9h às 17h',av:av([['Bianca N.',4,'Fantasia linda.',-45],['Tais O.',3,'',-95]])},
+  {id:'c9',nome:'Fátima Nunes',bairro:'Barra',cidade:'Salvador, BA',esp:['Vestidos de festa','Moda praia'],wa:'5571955550109',min:40,bio:'Vestidos de festa e moda praia.',hor:'Seg a sáb, 9h às 18h',av:av([['Luana D.',5,'Amei meu vestido.',-10],['Iara M.',4,'',-50]])}
+ ],
+ cli:[
+  {id:'cl1',nome:'Juliana Santos',wa:'5511955550111',bairro:'Vila Mariana',cidade:'São Paulo, SP',obs:'Prefere vestidos mais soltos na cintura.',cos:['c1','c2'],med:m(base,0),medEm:dia(-70),perguntaEm:dia(-40),alerta:null},
+  {id:'cl2',nome:'Roberto Lima',wa:'5511955550112',bairro:'Saúde',cidade:'São Paulo, SP',obs:'Calças com barra italiana.',cos:['c1'],med:m([102,90,104,46,41,44,63,18,0,0,82,108,60,178],0),medEm:dia(-120),perguntaEm:dia(-10),alerta:null},
+  {id:'cl3',nome:'Ana Paula Moreira',wa:'5511955550113',bairro:'Aclimação',cidade:'São Paulo, SP',obs:'',cos:['c1'],med:m(base,4),medEm:dia(-200),perguntaEm:dia(-5),alerta:{em:dia(-5),o:['Ganho de peso'],nota:'Acho que engordei uns 3 kg.'}},
+  {id:'cl4',nome:'Beatriz Carvalho',wa:'5511955550114',bairro:'Ipiranga',cidade:'São Paulo, SP',obs:'Noiva, casamento em março. Três provas combinadas.',cos:['c1'],med:m(base,-4),medEm:dia(-14),perguntaEm:dia(-14),alerta:null},
+  {id:'cl5',nome:'Carlos Mendes',wa:'5511955550115',bairro:'Vila Clementino',cidade:'São Paulo, SP',obs:'',cos:['c1'],med:m([98,86,100,44,40,42,62,17,0,0,80,104,58,174],0),medEm:dia(-300),perguntaEm:dia(-20),alerta:null}
+ ],
+ ped:[
+  {id:'p1',cl:'cl1',co:'c1',ent:proxUtil(dia(0),3),st:'costura',it:[pc('Vestido',[['Ajuste de cintura',40],['Troca de forro',90],['Barra',35]]),pc('Calça',[['Barra',25]],1)]},
+  {id:'p2',cl:'cl2',co:'c1',ent:D0,st:'costura',it:[pc('Calça',[['Barra italiana',30]],1),pc('Calça',[['Barra italiana',30],['Ajuste de cintura',40]],0,'#3d3f44','#e9e7e2')]},
+  {id:'p3',cl:'cl3',co:'c1',ent:D0,st:'pronto',it:[pc('Blazer',[['Ajuste de mangas',50],['Troca de forro',90]],1)]},
+  {id:'p11',cl:'cl5',co:'c1',ent:D0,st:'costura',it:[pc('Camisa',[['Troca de botões',20]],0,'#9fb8d6','#e3e8ef')]},
+  {id:'p12',cl:'cl2',co:'c1',ent:proxUtil(dia(0),3),st:'costura',it:[pc('Calça',[['Barra',25]])]},
+  {id:'p4',cl:'cl4',co:'c1',ent:proxUtil(dia(0),10),st:'costura',it:[pc('Vestido',[['Peça sob medida',1800],['Prova extra',80]],0,'#fbfaf5','#e6dfd2')]},
+  {id:'p5',cl:'cl5',co:'c1',ent:proxUtil(dia(0),5),st:'costura',it:[pc('Camisa',[['Troca de botões',20],['Ajuste lateral',35]])]},
+  {id:'p9',cl:'cl3',co:'c1',ent:antUtil(dia(0)),st:'costura',it:[pc('Saia',[['Troca de zíper',35]])]},
+  {id:'p6',cl:'cl1',co:'c1',ent:dia(-10),fim:dia(-10),st:'concluido',it:[pc('Calça',[['Barra',25]],1)]},
+  {id:'p7',cl:'cl2',co:'c1',ent:dia(-12),fim:dia(-12),st:'concluido',it:[pc('Calça',[['Barra',25]],1)],av:{e:5,t:'Barra da calça entregue no dia combinado.',d:dia(-12)}},
+  {id:'p8',cl:'cl1',co:'c2',ent:dia(-30),fim:dia(-30),st:'concluido',it:[pc('Blazer',[['Peça sob medida',380]],1)],av:{e:4,t:'Blazer bem acabado.',d:dia(-30)}},
+  {id:'p10',cl:'cl1',co:'c1',ent:dia(-55),fim:dia(-55),st:'concluido',it:[pc('Saia',[['Peça sob medida',160]],1)],av:{e:4,t:'Saia ficou ótima, só atrasou um dia.',d:dia(-55)}}
+ ],
+ notif:[{id:'n1',cl:'cl1',p:'p1',tipo:'peca',txt:'Cida finalizou a peça Calça (Barra).',d:dia(0),lida:false}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.cost||!S.serv)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não deu para salvar neste aparelho')}};
+const ME_CLI='cl1',ME_COS='c1';
+const cost=id=>S.cost.find(c=>c.id===id);
+const cli=id=>S.cli.find(c=>c.id===id);
+const ped=id=>S.ped.find(p=>p.id===id);
+const subt=it=>it.servs.reduce((s,x)=>s+(+x.v||0),0);
+const total=p=>p.it.reduce((s,i)=>s+subt(i),0);
+const nserv=p=>p.it.reduce((s,i)=>s+i.servs.length,0);
+const byEnt=(a,b)=>a.ent<b.ent?-1:a.ent>b.ent?1:0;
+const resumo=p=>{const n=nserv(p);return `${[...new Set(p.it.map(i=>i.peca))].join(', ')} · ${n} ${n>1?'serviços':'serviço'}`};
+const meusCli=()=>S.cli.filter(c=>c.cos.includes(ME_COS));
+const carga=s=>S.ped.filter(p=>p.co===ME_COS&&p.st!=='concluido'&&p.ent===s).length;
+const opcoes=()=>{const a=[proxUtil(dia(0),3)];while(a.length<8)a.push(proxUtil(a[a.length-1],1));return a};
+const sugerida=()=>opcoes().reduce((b,d)=>carga(d)<carga(b)?d:b);
+const novaPeca=()=>({peca:'Vestido',f:null,servs:[{nome:'',v:'',outro:false}]});
+const newDraft=(cl='')=>({step:cl?2:1,cli:cl,it:[novaPeca()],ent:null});
+const unread=()=>S.notif.filter(n=>n.cl===ME_CLI&&!n.lida);
+const notify=(p,tipo,txt,ti)=>S.notif.unshift({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),cl:p.cl,p:p.id,tipo,txt,ti,d:dia(0),lida:false});
+
+const U={perfil:'cliente',tab:'c-home',view:'c-home',p:null,hist:[],b:{cid:'São Paulo, SP',esp:'Todas',min:0},dia:null,todas:false,draft:null,rate:null,ft:null};
+const ROOT={cliente:'c-home',costureira:'k-agenda'};
+if(location.hash==='#costureira'){U.perfil='costureira';U.tab=U.view='k-agenda'}
+
+const photo=(f,cls='')=>typeof f==='string'?`<div class="ph ${cls}"><img src="${esc(f)}" alt="Foto da peça"></div>`:`<div class="ph ${cls}" style="background:${f.bg}"><svg viewBox="0 0 60 60" width="72%" height="72%" aria-hidden="true"><path d="${GARM[f.k]||GARM.blusa}" fill="${f.c}" stroke="rgba(0,0,0,.3)" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
+const backBtn=()=>`<button class="back" data-act="back">${ic('back')}Voltar</button>`;
+const waBtn=(n,msg,small)=>`<a class="btn wa${small?' ico':' full'}" href="${waLink(n,msg)}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${ic('wa')}${small?'':'Conversar no WhatsApp'}</a>`;
+const steps=p=>{const x=STI[p.st];return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=x?'on':''}"></i>`).join('')}</div><div class="steplab"><span>Orçado</span><span>Em costura</span><span>Pronto</span><span>Entregue</span></div>`};
+const prog=p=>{const d=p.it.filter(i=>i.done).length;return `<div class="sm" style="margin-top:6px">${d} de ${p.it.length} ${p.it.length>1?'peças finalizadas':'peça finalizada'}</div><div class="pbar"><i style="width:${Math.round(d/p.it.length*100)}%"></i></div>`};
+const pecas=(p,who)=>p.it.map((it,n)=>{const ed=who==='k'&&p.st!=='concluido';return `<div class="item">${ed?`<button class="upl" data-act="fotoPed" data-p="${p.id}" data-i="${n}" aria-label="Trocar foto da peça">${photo(it.f)}</button>`:photo(it.f,'lg')}<div class="sp"><div class="row" style="gap:8px"><b class="sp">${esc(it.peca)}</b>${it.done?'<span class="st pronto">Finalizada</span>':p.st==='concluido'?'':'<span class="st">Em costura</span>'}</div>${it.servs.map(s=>`<div class="sl"><span>${esc(s.nome)}</span><span>${brl(s.v)}</span></div>`).join('')}<div class="sl" style="color:var(--ink);font-weight:700"><span>Subtotal</span><span>${brl(subt(it))}</span></div>${ed?`<button class="btn ${it.done?'sec':''} sm full" data-act="pecaOk" data-p="${p.id}" data-i="${n}">${it.done?'Desfazer: voltar para em costura':`${ic('check')}Marcar peça como finalizada`}</button>`:''}</div></div>`}).join('');
+const pedCard=(p,who)=>{const o=who==='c'?cost(p.co).nome:cli(p.cl).nome;const al=who==='k'&&cli(p.cl).alerta;return `<button class="card" data-go="${who}-pedido" data-p="${p.id}"><div class="row"><div>${photo(p.it[0].f)}</div><div class="sp"><b>${esc(who==='c'?resumo(p):o)}</b><div class="sm mute">${esc(who==='c'?o:resumo(p))}</div>${p.st==='concluido'?`<div class="sm">Entregue em ${fd(p.fim||p.ent)}</div>`:`<div class="sm">Entrega: <b>${rel(p.ent)}</b></div>`}${al?'<span class="tag rosa">Conferir medidas</span>':''}</div><div style="text-align:right"><span class="st ${p.st}">${STL[p.st]}</span><div class="sm" style="margin-top:6px"><b>${brl(total(p))}</b></div></div></div>${p.st==='costura'?prog(p):''}</button>`};
+const alertTxt=a=>`${esc(a.o.join(', ')||'Medidas mudaram')}${a.nota?` · “${esc(a.nota)}”`:''}`;
+const avList=c=>c.av.map(a=>`<div class="li" style="display:block"><div class="row"><b class="sp">${esc(a.nome)}</b>${stars(a.e)}</div>${a.t?`<p class="sm">${esc(a.t)}</p>`:''}<div class="sm mute">${fdl(a.d)}</div></div>`).join('')||'<p class="mute">Ainda sem avaliações.</p>';
+const msgOrc=(cl,it,ent)=>{const c=cli(cl),me=cost(ME_COS),t=it.reduce((s,i)=>s+subt(i),0);return `Olá, ${first(c.nome)}! Aqui é a ${first(me.nome)}. Segue o seu orçamento:\n\n${it.map(i=>`*${i.peca}*\n${i.servs.map(s=>`• ${s.nome}: ${brl(s.v)}`).join('\n')}`).join('\n\n')}\n\n*Total: ${brl(t)}*\nEntrega prevista: ${fdx(ent)}\n\nVocê acompanha cada peça pelo app Alfinete.`};
+const bubble=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+
+const V={};
+V['c-home']=()=>{
+ const me=cli(ME_CLI),ps=S.ped.filter(p=>p.cl===ME_CLI);
+ const at=ps.filter(p=>p.st!=='concluido').sort(byEnt),conc=ps.filter(p=>p.st==='concluido').sort(byEnt).reverse(),pend=conc.filter(p=>!p.av),prontos=at.filter(p=>p.st==='pronto');
+ const ask=!me.alerta&&-diff(me.perguntaEm)>=30;
+ const nts=S.notif.filter(n=>n.cl===ME_CLI).slice(0,4);
+ return `<section class="hero"><h1>Olá, ${esc(first(me.nome))}</h1><p>${at.length?`Você tem ${at.length} ${at.length>1?'pedidos':'pedido'} em andamento.`:'Nenhum pedido em andamento.'}</p>${tapeSvg()}</section>
+ ${prontos.map(p=>`<div class="card ready"><div class="row"><div class="okc" style="width:48px;height:48px;margin:0;background:#EDE4D3"><svg viewBox="0 0 24 24" fill="none" stroke="#4E6650" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px">${I.check}</svg></div><div class="sp"><b style="font-size:18px">Seu pedido está pronto!</b><div class="sm">${esc(resumo(p))} · ${esc(cost(p.co).nome)}</div></div></div><button class="btn full" style="background:#EDE4D3;color:#2E3330;margin-top:12px" data-go="c-pedido" data-p="${p.id}">Ver pedido e combinar retirada</button></div>`).join('')}
+ ${ask?`<div class="card ask"><b>Suas medidas mudaram desde a última vez?</b><p class="sm mute">Perguntamos a cada 30 dias para a sua costureira acertar o caimento. <span class="sup">Suposição</span></p><div class="g2" style="margin-top:10px"><button class="btn sec" data-act="medNao">Não mudaram</button><button class="btn" data-act="medSim">Sim, mudaram</button></div></div>`:''}
+ ${me.alerta?`<div class="card alert"><b>Você avisou em ${fd(me.alerta.em)} que suas medidas mudaram.</b><p class="sm">Sua costureira vai conferir no próximo atendimento.</p></div>`:''}
+ ${pend.map(p=>`<div class="card alert"><div class="row"><div class="sp"><b>Como foi o serviço de ${esc(first(cost(p.co).nome))}?</b><div class="sm">${esc(resumo(p))} · entregue em ${fd(p.fim)}</div></div><button class="btn" data-act="avaliar" data-p="${p.id}">Avaliar</button></div></div>`).join('')}
+ ${nts.length?`<h2>Avisos</h2><div class="card">${nts.map(n=>`<button class="li" data-go="c-pedido" data-p="${n.p}"><span class="row" style="gap:10px;align-items:flex-start"><span style="width:22px;height:22px;flex:none;color:var(--mt)">${ic('bell')}</span><span>${n.lida?'':'<span class="tag rosa">Novo</span> '}${esc(n.txt)}</span></span><span class="sm mute">${rel(n.d)}</span></button>`).join('')}</div>`:''}
+ <h2>Em andamento</h2>${at.map(p=>pedCard(p,'c')).join('')||'<p class="mute">Nada por aqui agora.</p>'}
+ <button class="btn sec full" data-tab="c-busca">${ic('search')}Encontrar costureira</button>
+ <h2>Concluídos</h2>${conc.map(p=>pedCard(p,'c')).join('')}`;
+};
+V['c-pedido']=id=>{
+ const p=ped(id),c=cost(p.co);
+ return `${backBtn()}<h1>${esc(resumo(p))}</h1>
+ ${p.st==='pronto'?`<div class="card ready"><b style="font-size:18px">Tudo pronto para retirar</b><p class="sm">Todas as peças foram finalizadas. Combine a retirada com ${esc(first(c.nome))}.</p></div>`:''}
+ <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button class="sp" data-go="c-cost" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">${esc(c.bairro)}, ${esc(c.cidade)}</div></button>${waBtn(c.wa,`Olá, ${first(c.nome)}! É sobre o meu pedido no Alfinete (${resumo(p)}).`,1)}</div></div>
+ <div class="card"><div class="sm mute">${p.st==='concluido'?'Entregue em':'Entrega prevista'}</div><div class="big">${p.st==='concluido'?fdl(p.fim||p.ent):rel(p.ent)}</div>${p.st!=='concluido'?`<div class="sm mute">${fdx(p.ent)}</div>${prog(p)}`:''}${steps(p)}</div>
+ <h2>Orçamento peça a peça</h2><div class="card">${pecas(p,'c')}<div class="tot"><span>Total</span><span>${brl(total(p))}</span></div></div>
+ <p class="sm mute">O orçamento é lançado pela costureira e não precisa da sua aprovação no app. Você recebe um aviso a cada peça finalizada.</p>
+ ${p.st==='concluido'?(p.av?`<h2>Sua avaliação</h2><div class="card">${stars(p.av.e)}${p.av.t?`<p>${esc(p.av.t)}</p>`:''}</div>`:`<button class="btn full" data-act="avaliar" data-p="${p.id}">Avaliar ${esc(first(c.nome))}</button>`):''}`;
+};
+V['c-busca']=()=>{
+ const b=U.b;
+ const list=S.cost.filter(c=>(b.cid==='Todas as cidades'||c.cidade===b.cid)&&(b.esp==='Todas'||c.esp.includes(b.esp))&&nota(c)>=b.min).sort((x,y)=>(x.km??99)-(y.km??99)||nota(y)-nota(x));
+ const chip=(act,v,l,on)=>`<button class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+ return `<h1>Encontre sua costureira</h1>
+ <label class="f" for="f-cid">Localização</label><select id="f-cid" data-chg="cid">${['Todas as cidades',...CID].map(o=>`<option ${o===b.cid?'selected':''}>${o}</option>`).join('')}</select>
+ <label class="f">Especialidade</label><div class="chips">${['Todas',...ESP].map(e=>chip('esp',e,e,e===b.esp)).join('')}</div>
+ <label class="f">Avaliação mínima</label><div class="chips">${[[0,'Qualquer'],[3,'3 ou mais'],[4,'4 ou mais'],[4.5,'4,5 ou mais']].map(([v,l])=>chip('min',v,l,v===b.min)).join('')}</div>
+ <p class="sm mute" style="margin:12px 0">${list.length} ${list.length===1?'costureira encontrada':'costureiras encontradas'}${b.cid==='São Paulo, SP'?' · mais perto de você primeiro':''}</p>
+ ${list.map(c=>`<div class="card"><button data-go="c-cost" data-p="${c.id}" style="all:unset;display:flex;gap:12px;align-items:center;cursor:pointer;width:100%"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm mute">${esc(c.bairro)}, ${esc(c.cidade)}${c.km?` · ${nf(c.km)} km`:''}</div><div class="sm">${stars(nota(c))} <b>${nf(nota(c))}</b> <span class="mute">(${c.av.length})</span></div></div></button><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div><div class="row" style="margin-top:10px"><span class="sm mute sp">A partir de ${brl(c.min)}</span><button class="btn sec" data-go="c-cost" data-p="${c.id}">Ver perfil</button>${waBtn(c.wa,`Olá, ${first(c.nome)}! Encontrei você no Alfinete e queria um orçamento.`,1)}</div></div>`).join('')||'<p class="mute">Nenhuma costureira com esses filtros. Tente outra cidade ou menos estrelas.</p>'}
+ <p class="note">Distâncias simuladas a partir do bairro cadastrado. <span class="sup">Suposição</span></p>`;
+};
+V['c-cost']=id=>{
+ const c=cost(id),n=nota(c);
+ return `${backBtn()}<div class="row" style="margin:6px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(c.bairro)}, ${esc(c.cidade)}</div></div></div>
+ <div class="card"><div class="row"><div class="big">${nf(n)}</div><div class="sp">${stars(n)}<div class="sm mute">${c.av.length} avaliações de clientes</div></div></div></div>
+ <p>${esc(c.bio)}</p><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><div class="li"><span class="mute">Atendimento</span><b>${esc(c.hor)}</b></div><div class="li" style="border:0"><span class="mute">Serviços a partir de</span><b>${brl(c.min)}</b></div></div>
+ ${waBtn(c.wa,`Olá, ${first(c.nome)}! Encontrei você no Alfinete e queria um orçamento.`)}
+ <p class="note">Para virar cliente, o primeiro contato é pelo WhatsApp. A costureira cadastra você e tira suas medidas no atendimento. <span class="sup">Suposição</span></p>
+ <h2>Avaliações</h2><div class="card">${avList(c)}</div>`;
+};
+V['c-medidas']=()=>{
+ const me=cli(ME_CLI),c=cost(me.cos[0]);
+ return `<h1>Minhas medidas</h1><p class="mute">Tiradas por ${esc(c.nome)} em ${fdl(me.medEm)}. Só a costureira altera as medidas.</p>
+ ${me.alerta?`<div class="card alert"><b>Aviso enviado em ${fd(me.alerta.em)}</b><p class="sm">${alertTxt(me.alerta)}</p></div>`:''}
+ <div class="card">${MED.map(([k,l])=>`<div class="li"><span>${l}</span><b>${me.med[k]?me.med[k]+' cm':'—'}</b></div>`).join('')}</div>
+ ${me.alerta?'':`<button class="btn sec full" data-act="medSim">Minhas medidas mudaram</button>`}`;
+};
+V['c-conta']=()=>{
+ const me=cli(ME_CLI);
+ return `<h1>Minha conta</h1><div class="card"><div class="li"><span class="mute">Nome</span><b>${esc(me.nome)}</b></div><div class="li"><span class="mute">WhatsApp</span><b>${fmtWa(me.wa)}</b></div><div class="li" style="border:0"><span class="mute">Cidade</span><b>${esc(me.cidade)}</b></div></div>
+ <div class="card plan"><b style="font-size:20px">Grátis para clientes</b><p>Buscar costureiras, acompanhar pedidos, ver medidas e avaliar não custa nada. Quem assina o Alfinete é a costureira.</p></div>
+ <h2>Minhas costureiras</h2>${me.cos.map(id=>{const c=cost(id);return `<button class="card row" data-go="c-cost" data-p="${id}"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm">${stars(nota(c))} ${nf(nota(c))}</div></div></button>`}).join('')}
+ <button class="btn sec full" data-act="sobre">Sobre este protótipo</button>`;
+};
+
+V['k-agenda']=()=>{
+ const ps=S.ped.filter(p=>p.co===ME_COS&&p.st!=='concluido').sort(byEnt);
+ const al=meusCli().filter(c=>c.alerta);
+ const atr=ps.filter(p=>diff(p.ent)<0);
+ const d=U.dia||hojeUtil();
+ const doDia=ps.filter(p=>p.ent===d).sort((a,b)=>STI[b.st]-STI[a.st]);
+ const days=[...Array(14)].map((_,i)=>dia(i));
+ const lbl=diff(d)===0?'Hoje':diff(d)===1?'Amanhã':DWL[pd(d).getDay()];
+ const pcs=doDia.reduce((s,p)=>s+p.it.length,0),pok=doDia.reduce((s,p)=>s+p.it.filter(i=>i.done).length,0);
+ const card=p=>{const c=cli(p.cl);return `<div class="card"><button data-go="k-pedido" data-p="${p.id}" style="all:unset;display:flex;gap:12px;cursor:pointer;width:100%"><div>${photo(p.it[0].f)}</div><div class="sp"><div class="row" style="gap:8px"><b class="sp">${esc(c.nome)}</b><span class="st ${p.st}">${STL[p.st]}</span></div><div class="sm mute">${esc(resumo(p))} · ${brl(total(p))}</div>${c.alerta?'<span class="tag rosa">Conferir medidas</span>':''}${prog(p)}</div></button><div class="row" style="margin-top:10px">${waBtn(c.wa,p.st==='pronto'?`Olá, ${first(c.nome)}! Seu pedido (${resumo(p)}) está pronto para retirar.`:`Olá, ${first(c.nome)}! É sobre o seu pedido (${resumo(p)}).`,1)}${p.st==='pronto'?`<button class="btn sp" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button>`:`<button class="btn sec sp" data-go="k-pedido" data-p="${p.id}">Ver peças</button>`}</div></div>`};
+ if(U.todas){const g={};ps.filter(p=>diff(p.ent)>=0).forEach(p=>(g[p.ent]=g[p.ent]||[]).push(p));
+  return `<h1>Próximas entregas</h1><button class="btn sec full" data-act="todas" style="margin-bottom:8px">Voltar para a agenda do dia</button>${Object.keys(g).sort().map(k=>`<h2>${rel(k)}${diff(k)<2?` · ${fd(k)}`:''} <span class="sm mute">(${g[k].length})</span></h2>${g[k].map(p=>pedCard(p,'k')).join('')}`).join('')}`}
+ return `<h1>Entregas do dia</h1>
+ <div class="nav2"><button class="btn sec ico" data-act="diaNav" data-v="-1" aria-label="Dia útil anterior">${ic('back')}</button><div><span class="sm mute">${lbl}</span><b>${fdx(d).split(', ')[1]}${diff(d)>1?'':''}</b></div><button class="btn sec ico" data-act="diaNav" data-v="1" aria-label="Próximo dia útil">${ic('next')}</button></div>
+ <div class="week">${days.map(x=>{const n=carga(x),o=pd(x),u=util(x);return `<button class="day" data-act="dia" data-v="${x}" aria-pressed="${d===x}" ${u?'':'disabled'} title="${u?'':esc(feriado(x)||'Fim de semana')}"><span>${diff(x)===0?'hoje':DW[o.getDay()]}</span><b>${o.getDate()}</b><span class="dots">${u?'<i></i>'.repeat(Math.min(n,3)):`<span style="font-size:10px">${feriado(x)?'feriado':''}</span>`}</span></button>`}).join('')}</div>
+ ${dia(0)!==d&&diff(d)>0&&!util(dia(0))&&d===hojeUtil()?`<p class="sm mute">Hoje não é dia útil. Mostrando o próximo dia de entregas.</p>`:''}
+ <div class="kpis"><div><b>${doDia.length}</b>${doDia.length===1?'entrega':'entregas'}</div><div><b>${pok}/${pcs}</b>peças prontas</div><div><b>${brl(doDia.reduce((s,p)=>s+total(p),0)).replace(',00','')}</b>a receber</div></div>
+ ${doDia.map(card).join('')||'<div class="card"><p class="mute" style="margin:0">Nenhuma entrega marcada para este dia.</p></div>'}
+ ${atr.length?`<h2>Atrasados <span class="sm mute">(${atr.length})</span></h2>${atr.map(card).join('')}`:''}
+ ${al.length?`<div class="card alert" style="margin-top:14px"><b>${al.length===1?'1 cliente avisou':`${al.length} clientes avisaram`} que as medidas mudaram</b><p class="sm">Confira no próximo atendimento.</p>${al.map(c=>`<button class="li" data-go="k-cliente" data-p="${c.id}"><span><b>${esc(c.nome)}</b><br><span class="sm">${alertTxt(c.alerta)}</span></span><span class="sm">${fd(c.alerta.em)}</span></button>`).join('')}</div>`:''}
+ <div class="g2" style="margin-top:12px"><button class="btn sec" data-act="todas">Próximas entregas</button><button class="btn" data-act="novoOrc">${ic('plus')}Orçamento</button></div>`;
+};
+V['k-pedido']=id=>{
+ const p=ped(id),c=cli(p.cl);
+ const msg=p.st==='pronto'?`Olá, ${first(c.nome)}! Seu pedido (${resumo(p)}) está pronto para retirar.`:`Olá, ${first(c.nome)}! É sobre o seu pedido (${resumo(p)}).`;
+ return `${backBtn()}<h1>${esc(resumo(p))}</h1>
+ <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button data-go="k-cliente" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">Ver ficha e medidas</div></button>${waBtn(c.wa,msg,1)}</div>${c.alerta?`<p class="sm" style="margin-top:10px"><span class="tag rosa">Conferir medidas</span> ${alertTxt(c.alerta)}</p>`:''}</div>
+ <div class="card"><label class="f" for="k-ent" style="margin-top:0">Data de entrega</label><input type="date" id="k-ent" data-chg="ent" data-p="${p.id}" value="${p.ent}" min="${minEnt()}" ${p.st==='concluido'?'disabled':''}><div class="sm mute" style="margin-top:4px">${fdx(p.ent)}</div>${p.st!=='concluido'?prog(p):''}${steps(p)}
+ ${p.st==='pronto'?`<button class="btn full" style="margin-top:12px" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button><p class="sm mute">Ao entregar, a cliente recebe o pedido de avaliação.</p>`:p.st==='concluido'?`<p class="sm" style="margin-top:12px">Entregue em ${fdl(p.fim||p.ent)}.</p>`:`<p class="sm mute" style="margin-top:10px">Marque cada peça quando terminar. A cliente é avisada a cada peça, e quando todas ficam prontas o pedido passa para Pronto.</p>`}</div>
+ <h2>Peças e serviços</h2><div class="card">${pecas(p,'k')}<div class="tot"><span>Total</span><span>${brl(total(p))}</span></div></div>
+ ${p.st==='concluido'?(p.av?`<h2>Avaliação da cliente</h2><div class="card">${stars(p.av.e)}${p.av.t?`<p>${esc(p.av.t)}</p>`:''}</div>`:'<p class="mute">Aguardando a avaliação da cliente.</p>'):''}`;
+};
+V['k-clientes']=()=>{
+ const cs=meusCli().sort((a,b)=>(b.alerta?1:0)-(a.alerta?1:0)||a.nome.localeCompare(b.nome));
+ return `<h1>Clientes</h1><input id="q-cli" type="search" placeholder="Buscar por nome" aria-label="Buscar cliente" style="margin-bottom:12px">
+ <div id="lc">${cs.map(c=>`<button class="card row" data-go="k-cliente" data-p="${c.id}" data-n="${esc(c.nome.toLowerCase())}"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm mute">${esc(c.bairro)} · medidas de ${fd(c.medEm)}</div>${c.alerta?'<span class="tag rosa">Medidas mudaram</span>':''}</div></button>`).join('')}</div>
+ <button class="btn full" data-go="k-novocli">${ic('plus')}Nova cliente</button>`;
+};
+V['k-cliente']=id=>{
+ const c=cli(id),ps=S.ped.filter(p=>p.cl===id&&p.co===ME_COS).sort(byEnt).reverse();
+ return `${backBtn()}<div class="row" style="margin:6px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(c.bairro)}, ${esc(c.cidade)}</div></div></div>
+ ${waBtn(c.wa,`Olá, ${first(c.nome)}! Aqui é a ${first(cost(ME_COS).nome)}, costureira.`)}
+ <div class="card" style="margin-top:12px"><div class="li"><span class="mute">WhatsApp</span><b>${fmtWa(c.wa)}</b></div><div class="li" style="border:0;display:block"><span class="mute">Observações</span><p>${esc(c.obs)||'—'}</p></div></div>
+ ${c.alerta?`<div class="card alert"><b>Em ${fd(c.alerta.em)} a cliente avisou que as medidas mudaram</b><p class="sm">${alertTxt(c.alerta)}</p><p class="sm">Confira no próximo atendimento.</p><button class="btn full" data-act="conferido" data-p="${c.id}">Medidas conferidas</button></div>`:''}
+ <h2>Medidas (cm)</h2><p class="sm mute">Última medição: ${fdl(c.medEm)}</p>
+ <div class="card">${MED.map(([k,l])=>`<div class="med"><label for="m-${k}">${l}</label><input id="m-${k}" type="number" inputmode="decimal" step="0.5" min="0" value="${c.med[k]||''}"></div>`).join('')}</div>
+ <button class="btn full" data-act="salvarMed" data-p="${c.id}">Salvar medidas</button>
+ <h2>Pedidos</h2>${ps.map(p=>pedCard(p,'k')).join('')||'<p class="mute">Nenhum pedido ainda.</p>'}
+ <button class="btn sec full" data-act="novoPara" data-p="${c.id}">${ic('plus')}Novo orçamento para ${esc(first(c.nome))}</button>`;
+};
+V['k-novocli']=()=>`${backBtn()}<h1>Nova cliente</h1>
+ <label class="f" for="nc-nome">Nome</label><input id="nc-nome" autocomplete="off">
+ <label class="f" for="nc-wa">WhatsApp com DDD</label><input id="nc-wa" type="tel" inputmode="tel" placeholder="(11) 95555-0000">
+ <div class="g2"><div><label class="f" for="nc-bai">Bairro</label><input id="nc-bai"></div><div><label class="f" for="nc-cid">Cidade</label><select id="nc-cid">${CID.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+ <label class="f" for="nc-obs">Observações</label><textarea id="nc-obs" placeholder="Preferências, tecidos, datas importantes"></textarea>
+ <h2>Medidas (cm)</h2><div class="card">${MED.map(([k,l])=>`<div class="med"><label for="m-${k}">${l}</label><input id="m-${k}" type="number" inputmode="decimal" step="0.5" min="0"></div>`).join('')}</div>
+ <button class="btn full" data-act="salvarCli">Salvar cliente</button>`;
+V['k-servicos']=()=>`${U.hist.length?backBtn():''}<h1>Serviços e preços</h1><p class="mute">Valores padrão que aparecem no orçamento quando você escolhe o serviço. No orçamento dá para mudar o valor.</p>
+ <div class="card">${S.serv.map(s=>`<div class="sv" style="grid-template-columns:minmax(0,1fr) 100px 40px"><input id="sn-${s.id}" value="${esc(s.nome)}" aria-label="Nome do serviço" data-sc="nome" data-id="${s.id}"><input id="sv-${s.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${s.v}" aria-label="Valor padrão em reais" data-sc="v" data-id="${s.id}"><button class="x" data-act="rmServ" data-id="${s.id}" aria-label="Remover ${esc(s.nome)}">×</button></div>`).join('')}</div>
+ <button class="btn sec full" data-act="addServ">${ic('plus')}Novo serviço</button><p class="note">As alterações são salvas na hora.</p>`;
+V['k-novo']=()=>{
+ const d=U.draft||(U.draft=newDraft());
+ const wz=`<div class="wz">${['Cliente','Peças','Entrega','Enviar'].map((l,i)=>`<div class="${i<d.step?'on':''}"><i></i><span>${l}</span></div>`).join('')}</div>`;
+ const nav=(prev,nextLbl)=>`<div class="g2" style="margin-top:16px">${prev?`<button class="btn sec" data-act="wzBack">${ic('back')}Voltar</button>`:'<span></span>'}<button class="btn" data-act="wzNext">${nextLbl||'Continuar'}${ic('next')}</button></div>`;
+ if(d.step===1)return `<h1>Novo orçamento</h1>${wz}
+  <label class="f" for="n-cli">Para qual cliente?</label><select id="n-cli" data-f="cli"><option value="">Escolha a cliente</option>${meusCli().map(c=>`<option value="${c.id}" ${c.id===d.cli?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
+  <button class="back" data-go="k-novocli" style="margin-top:6px">${ic('plus')}Cadastrar nova cliente</button>${nav(0)}`;
+ if(d.step===2){const tot=d.it.reduce((s,i)=>s+subt(i),0);
+  return `<h1>Peças e serviços</h1>${wz}<p class="sm mute">Para ${esc(cli(d.cli).nome)}. Cada peça pode ter vários serviços. O valor padrão aparece ao escolher o serviço e pode ser alterado.</p>
+  ${d.it.map((it,i)=>`<div class="fi"><div class="row" style="align-items:flex-start"><button class="upl" data-act="foto" data-i="${i}" aria-label="Adicionar foto da peça">${it.f?`<img src="${esc(it.f)}" alt="">`:`${ic('cam')}<span>Foto</span>`}</button><div class="sp"><label class="f" for="n-peca-${i}" style="margin-top:0">Peça ${d.it.length>1?i+1:''}</label><select id="n-peca-${i}" data-f="peca" data-i="${i}">${PECAS.map(o=>`<option ${o===it.peca?'selected':''}>${o}</option>`).join('')}</select></div></div>
+   ${it.servs.map((s,j)=>`<div class="sv"><select id="n-sv-${i}-${j}" data-f="sv" data-i="${i}" data-j="${j}" aria-label="Serviço"><option value="">Escolha o serviço</option>${S.serv.map(x=>`<option value="${esc(x.nome)}" ${!s.outro&&s.nome===x.nome?'selected':''}>${esc(x.nome)} · ${brl(x.v).replace(',00','')}</option>`).join('')}<option value="__outro" ${s.outro?'selected':''}>Outro: digitar serviço</option></select><input id="n-v-${i}-${j}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$" aria-label="Valor do serviço" data-f="v" data-i="${i}" data-j="${j}" value="${s.v===''?'':s.v}"><button class="x" data-act="rmSv" data-i="${i}" data-j="${j}" aria-label="Remover serviço">×</button></div>${s.outro?`<input id="n-sn-${i}-${j}" style="margin-top:6px" placeholder="Nome do serviço (ex.: bordado)" aria-label="Nome do serviço" data-f="sn" data-i="${i}" data-j="${j}" value="${esc(s.nome)}">`:''}`).join('')}
+   <div class="row" style="margin-top:8px"><button class="back" data-act="addSv" data-i="${i}">${ic('plus')}Serviço nesta peça</button><span class="sp"></span><b id="st-${i}">${brl(subt(it))}</b></div>
+   ${d.it.length>1?`<div style="text-align:right"><button class="back" data-act="rmPeca" data-i="${i}" style="color:var(--rt)">Remover peça</button></div>`:''}</div>`).join('')}
+  <button class="btn sec full" data-act="addPeca">${ic('plus')}Adicionar outra peça</button>
+  <button class="back" data-go="k-servicos">Editar preços padrão</button>
+  <div class="tot" style="margin-top:10px"><span>Total</span><span id="tot">${brl(tot)}</span></div>${nav(1)}`}
+ if(d.step===3){const sug=sugerida(),ops=opcoes();if(!d.ent)d.ent=sug;
+  return `<h1>Data de entrega</h1>${wz}
+  <div class="card ready"><span class="sm">Data sugerida</span><div class="big">${fdx(sug).replace(', ',',<br>')}</div><p class="sm" style="margin-top:6px">Dia mais livre entre os próximos dias úteis, com pelo menos 3 dias úteis de prazo. ${carga(sug)?`Já tem ${carga(sug)} ${carga(sug)>1?'entregas':'entrega'} nesse dia.`:'Nenhuma entrega marcada nesse dia.'}</p></div>
+  <label class="f">Escolha a data</label><div class="dgrid">${ops.map(x=>{const n=carga(x);return `<button data-act="entSel" data-v="${x}" aria-pressed="${d.ent===x}" class="${x===sug?'sug':''}"><span>${DW[pd(x).getDay()]}</span><b>${fd(x)}</b><span class="sm" style="font-size:12px">${n?`${n} ${n>1?'entregas':'entrega'}`:'livre'}</span></button>`}).join('')}</div>
+  <p class="sm mute" style="margin-top:6px">Contorno rosa: data sugerida.</p>
+  <label class="f" for="n-ent">Ou escolha outra data</label><input type="date" id="n-ent" data-f="ent" value="${d.ent}" min="${minEnt()}">
+  <p class="sm mute">Só dias úteis, a partir de ${fdx(minEnt())}. Fins de semana e feriados nacionais ficam bloqueados.</p>
+  <div class="card" style="margin-top:10px"><span class="sm mute">Entrega escolhida</span><div style="font-size:20px;font-weight:800">${fdx(d.ent)}</div></div>${nav(1,'Revisar')}`}
+ const c=cli(d.cli),it=d.it.map(i=>({...i,servs:i.servs.filter(s=>s.nome&&+s.v>0)})),msg=msgOrc(d.cli,it,d.ent);
+ return `<h1>Revisar e enviar</h1>${wz}
+  <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm mute">Entrega: ${fdx(d.ent)}</div></div></div></div>
+  <h2>A cliente vai receber esta mensagem no WhatsApp</h2>
+  <div class="wabg"><div class="bubble">${bubble(msg)}</div></div>
+  <a class="btn wa full" style="margin-top:14px" data-send="1" href="${waLink(c.wa,msg)}" target="_blank" rel="noopener">${ic('wa')}Salvar e enviar pelo WhatsApp</a>
+  <button class="btn sec full" data-act="salvarPed">Salvar sem enviar</button>
+  <button class="back" data-act="wzBack">${ic('back')}Voltar e ajustar</button>
+  <p class="note">O orçamento não precisa de aprovação da cliente: ao salvar, o pedido entra na agenda.</p>`;
+};
+V['k-perfil']=()=>{
+ const c=cost(ME_COS),n=nota(c),pl=c.plano;
+ return `<div class="row" style="margin:4px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(c.bairro)}, ${esc(c.cidade)}</div></div></div>
+ <div class="card"><div class="row"><div class="big">${nf(n)}</div><div class="sp">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div><button class="btn sec" data-go="c-cost" data-p="${c.id}">Ver como cliente</button></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div>
+ <button class="card row" data-go="k-servicos"><div class="sp"><b>Serviços e preços padrão</b><div class="sm mute">${S.serv.length} serviços cadastrados</div></div><span style="width:22px;color:var(--mt)">${ic('next')}</span></button>
+ <div class="card plan"><div class="row"><b class="sp" style="font-size:20px">Alfinete Profissional</b><span class="sup">Suposição</span></div><div class="big" style="margin-top:6px">R$ 29,90<span style="font-size:16px;font-weight:600"> por mês</span></div><p>${pl.status} desde ${fdl(pl.desde)} · próxima cobrança em ${fdl(pl.prox)}</p><ul><li>Clientes e fichas de medidas ilimitadas</li><li>Agenda de entregas e orçamentos com fotos</li><li>Perfil na busca com avaliações</li><li>30 dias grátis para começar</li></ul><button class="btn" style="background:#EDE4D3;color:#2E3330" data-act="plano">Gerenciar assinatura</button></div>
+ <h2>Avaliações recebidas</h2><div class="card">${avList(c)}</div>
+ <button class="btn sec full" data-act="sobre">Sobre este protótipo</button>`;
+};
+
+const TABS={cliente:[['c-home','Início','home'],['c-busca','Buscar','search'],['c-medidas','Medidas','ruler'],['c-conta','Conta','user']],costureira:[['k-agenda','Agenda','cal'],['k-clientes','Clientes','users'],['k-novo','Orçamento','plus'],['k-perfil','Perfil','user']]};
+const app=document.getElementById('app'),tabs=document.getElementById('tabs'),sheet=document.getElementById('sheet'),panel=document.getElementById('panel'),file=document.getElementById('file'),tEl=document.getElementById('toast'),push=document.getElementById('push');
+let tt,pt;
+function toast(m){tEl.textContent=m;tEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tEl.classList.remove('on'),2800)}
+function render(top=true){
+ try{app.innerHTML=V[U.view](U.p)}catch(e){console.error(e);U.view=U.tab=ROOT[U.perfil];U.p=null;app.innerHTML=V[U.view]()}
+ const un=unread().length;
+ tabs.innerHTML=TABS[U.perfil].map(([v,l,i])=>`<button data-tab="${v}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}${l}${v==='c-home'&&un?`<span class="badge">${un}</span>`:''}</button>`).join('');
+ document.getElementById('b-cli').setAttribute('aria-pressed',U.perfil==='cliente');
+ document.getElementById('b-cos').setAttribute('aria-pressed',U.perfil==='costureira');
+ if(top)window.scrollTo(0,0);
+}
+const openSheet=(h,mid)=>{panel.innerHTML=h;sheet.classList.toggle('mid',!!mid);sheet.hidden=false};
+const closeSheet=()=>{sheet.hidden=true;panel.innerHTML='';sheet.classList.remove('mid')};
+/* Avisos da cliente: notificação simulada + mensagem central */
+function avisosCliente(){
+ const un=unread();if(!un.length)return;
+ const n=un[0];
+ push.innerHTML=`<span class="pi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12.5 11.5L4 20" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="5.5" fill="#D7A39A"/></svg></span><span class="sp"><span class="sm mute">Alfinete · agora</span><br><b>${n.tipo==='pronto'?'Seu pedido está pronto!':n.tipo==='entregue'?'Pedido entregue':'Peça finalizada'}</b><br><span class="sm">${esc(n.txt)}${un.length>1?` E mais ${un.length-1} ${un.length>2?'avisos':'aviso'}.`:''}</span></span>`;
+ push.dataset.p=n.p;push.hidden=false;clearTimeout(pt);pt=setTimeout(()=>push.hidden=true,6000);
+ const pr=un.find(x=>x.tipo==='pronto');
+ if(pr){const p=ped(pr.p),c=cost(p.co);openSheet(`<div class="okc">${ic('check')}</div><h1>Seu pedido está pronto!</h1><p>${esc(first(c.nome))} finalizou todos os serviços de <b>${esc(resumo(p))}</b>.</p><p class="mute">Combine a retirada pelo WhatsApp.</p><button class="btn full" data-act="verPed" data-p="${p.id}">Ver pedido</button>${waBtn(c.wa,`Olá, ${first(c.nome)}! Vi no Alfinete que meu pedido está pronto. Quando posso retirar?`)}<button class="btn sec full" data-act="fechar">Fechar</button><p class="note">No app real este aviso também chega como notificação no celular.</p>`,1)}
+ un.forEach(x=>x.lida=true);save();
+}
+const rateSheet=()=>{const p=ped(U.rate.p),c=cost(p.co),e=U.rate.e;const L=['Toque nas estrelas','Ruim','Regular','Bom','Muito bom','Excelente'];
+ openSheet(`<h1>Avaliar ${esc(c.nome)}</h1><p class="mute">${esc(resumo(p))} · entregue em ${fd(p.fim||p.ent)}</p><div class="rate">${[1,2,3,4,5].map(i=>`<button data-act="star" data-v="${i}" aria-label="${i} ${i>1?'estrelas':'estrela'}"><svg viewBox="0 0 24 24"><path d="${STAR}" fill="${i<=e?'var(--rosa)':'var(--line)'}"/></svg></button>`).join('')}</div><p style="text-align:center;font-weight:700">${L[e]}</p><label class="f" for="av-t">Comentário (opcional)</label><textarea id="av-t" placeholder="Conte como foi o atendimento">${esc(U.rate.t||'')}</textarea><button class="btn full" style="margin-top:12px" data-act="avEnviar">Enviar avaliação</button><button class="btn sec full" data-act="fechar">Agora não</button>`)};
+const sobre=()=>openSheet(`<h1>Sobre este protótipo</h1>
+ <p>Use os botões <b>Cliente</b> e <b>Costureira</b> no topo para ver o app pelos dois lados. Tudo é fictício: nomes, telefones, avaliações e valores.</p>
+ <p>O que você fizer fica salvo só neste aparelho. Cada pessoa que testar começa com os mesmos dados de exemplo.</p>
+ <p><b>Experimente:</b> como costureira, marque as peças de um pedido como finalizadas e depois troque para Cliente para ver os avisos.</p>
+ <h2>Suposições para validar</h2><ul>
+ <li>A pergunta “suas medidas mudaram?” aparece a cada 30 dias.</li>
+ <li>Cada cliente tem uma ficha de medidas, tirada pela costureira que a atende.</li>
+ <li>Assinatura da costureira: R$ 29,90 por mês, com 30 dias grátis.</li>
+ <li>Fins de semana são bloqueados para entrega. Feriados: os nacionais, mais Carnaval e Corpus Christi.</li>
+ <li>A data sugerida é o dia com menos entregas entre os 8 dias úteis a partir do 3º dia útil.</li>
+ <li>A localização usa cidade e bairro, sem GPS. Distâncias são simuladas.</li>
+ <li>O primeiro contato com uma costureira nova é pelo WhatsApp, e ela cadastra a cliente.</li></ul>
+ <button class="btn full" data-act="fechar">Continuar testando</button><button class="btn sec full" data-act="reset">Restaurar dados de exemplo</button>`);
+const welcome=()=>openSheet(`<h1>Bem-vindo ao Alfinete</h1><p>Este é um protótipo para testar a ideia de um app que liga costureiras e clientes em todo o Brasil. Os dados são de exemplo.</p><p>Como você quer começar?</p><button class="btn full" data-act="perfil" data-v="cliente">Testar como cliente</button><button class="btn sec full" data-act="perfil" data-v="costureira">Testar como costureira</button><p class="note">Dá para trocar a qualquer momento no topo da tela.</p>`);
+
+function validaPecas(d){for(const it of d.it){if(!it.servs.some(s=>s.nome.trim()&&+s.v>0))return `Escolha ao menos um serviço com valor para a peça ${it.peca}`;if(it.servs.some(s=>s.outro&&!s.nome.trim()))return 'Digite o nome do serviço novo';}return ''}
+function salvarDraft(){const d=U.draft;const p={id:'p'+Date.now(),cl:d.cli,co:ME_COS,ent:d.ent,st:'costura',it:d.it.map(i=>({peca:i.peca,f:i.f||ph(i.peca),done:false,servs:i.servs.filter(s=>s.nome.trim()&&+s.v>0).map(s=>({nome:s.nome.trim(),v:+s.v}))}))};S.ped.push(p);U.draft=null;save();U.hist=[];U.tab='k-agenda';U.view='k-pedido';U.p=p.id;return p}
+const A={
+ back(){const h=U.hist.pop();if(h){U.view=h[0];U.p=h[1]}else{U.view=U.tab;U.p=null}render()},
+ perfil(t){U.perfil=t.dataset.v;U.tab=U.view=ROOT[U.perfil];U.p=null;U.hist=[];U.dia=null;U.todas=false;if(!S.visto){S.visto=true;save()}try{history.replaceState(null,'','#'+U.perfil)}catch(e){}closeSheet();render();if(U.perfil==='cliente')avisosCliente()},
+ sobre,fechar:closeSheet,
+ verPed(t){closeSheet();U.hist=[];U.tab='c-home';U.view='c-pedido';U.p=t.dataset.p;render()},
+ pushAbrir(){push.hidden=true;if(U.perfil==='cliente'&&push.dataset.p&&ped(push.dataset.p)){closeSheet();U.hist=[[U.view,U.p]];U.view='c-pedido';U.p=push.dataset.p;render()}},
+ reset(){S=seed();S.visto=true;save();U.draft=null;U.dia=null;U.todas=false;U.hist=[];U.tab=U.view=ROOT[U.perfil];U.p=null;closeSheet();render();toast('Dados de exemplo restaurados')},
+ medNao(){cli(ME_CLI).perguntaEm=dia(0);save();render(false);toast('Obrigado! Perguntamos de novo em 30 dias.')},
+ medSim(){openSheet(`<h1>O que mudou?</h1><p class="mute">Sua costureira recebe um aviso para conferir suas medidas no próximo atendimento.</p>${MUD.map((m,i)=>`<label class="ck"><input type="checkbox" id="mo-${i}" value="${m}">${m}</label>`).join('')}<label class="f" for="m-nota">Quer contar mais? (opcional)</label><textarea id="m-nota" placeholder="Ex.: perdi uns 4 kg"></textarea><button class="btn full" style="margin-top:12px" data-act="medEnviar">Avisar minha costureira</button><button class="btn sec full" data-act="fechar">Cancelar</button>`)},
+ medEnviar(){const o=MUD.filter((m,i)=>document.getElementById('mo-'+i).checked);const me=cli(ME_CLI);me.alerta={em:dia(0),o,nota:document.getElementById('m-nota').value.trim()};me.perguntaEm=dia(0);save();closeSheet();render(false);toast('Aviso enviado para sua costureira')},
+ avaliar(t){U.rate={p:t.dataset.p,e:0,t:''};rateSheet()},
+ star(t){U.rate.t=document.getElementById('av-t').value;U.rate.e=+t.dataset.v;rateSheet()},
+ avEnviar(){const r=U.rate;if(!r.e){toast('Escolha de 1 a 5 estrelas');return}const p=ped(r.p),me=cli(ME_CLI),tx=document.getElementById('av-t').value.trim();p.av={e:r.e,t:tx,d:dia(0)};cost(p.co).av.unshift({nome:`${first(me.nome)} ${me.nome.split(' ').pop()[0]}.`,e:r.e,t:tx,d:dia(0)});save();closeSheet();render(false);toast('Obrigado pela avaliação!')},
+ esp(t){U.b.esp=t.dataset.v;render(false)},
+ min(t){U.b.min=+t.dataset.v;render(false)},
+ dia(t){U.dia=t.dataset.v;render(false)},
+ diaNav(t){const d=U.dia||hojeUtil();U.dia=+t.dataset.v>0?proxUtil(d,1):antUtil(d);render(false)},
+ todas(){U.todas=!U.todas;render()},
+ status(t){const p=ped(t.dataset.p);p.st=t.dataset.v;if(p.st==='concluido'){p.fim=dia(0);notify(p,'entregue',`Pedido entregue: ${resumo(p)}. Conte como foi avaliando a costureira.`)}save();render(false);toast('Pedido entregue. A cliente vai poder avaliar.')},
+ pecaOk(t){const p=ped(t.dataset.p),it=p.it[+t.dataset.i],me=cost(ME_COS);it.done=!it.done;
+  if(it.done){const all=p.it.every(i=>i.done);notify(p,'peca',`${first(me.nome)} finalizou a peça ${it.peca} (${it.servs.map(s=>s.nome).join(', ')}).`,+t.dataset.i);
+   if(all){p.st='pronto';notify(p,'pronto',`${first(me.nome)} finalizou todas as peças de ${resumo(p)}. Combine a retirada.`);toast('Todas as peças prontas. A cliente recebeu o aviso.')}else toast('Peça finalizada. A cliente foi avisada.')}
+  else{if(p.st==='pronto')p.st='costura';S.notif=S.notif.filter(n=>!(n.p===p.id&&!n.lida&&(n.tipo==='pronto'||n.ti===+t.dataset.i)));toast('Peça voltou para em costura')}
+  save();render(false)},
+ conferido(t){const c=cli(t.dataset.p);c.alerta=null;c.medEm=dia(0);save();render(false);toast('Medidas marcadas como conferidas')},
+ salvarMed(t){const c=cli(t.dataset.p);MED.forEach(([k])=>{const v=parseFloat(document.getElementById('m-'+k).value);c.med[k]=isNaN(v)?0:v});c.medEm=dia(0);c.alerta=null;save();render(false);toast('Medidas salvas')},
+ salvarCli(){const g=id=>document.getElementById(id).value.trim();const nome=g('nc-nome');let wa=g('nc-wa').replace(/\D/g,'');if(!nome){toast('Preencha o nome');return}if(wa.length<10){toast('Preencha o WhatsApp com DDD');return}if(!wa.startsWith('55')||wa.length<12)wa='55'+wa;const med={};MED.forEach(([k])=>{const v=parseFloat(document.getElementById('m-'+k).value);med[k]=isNaN(v)?0:v});const c={id:'cl'+Date.now(),nome,wa,bairro:g('nc-bai')||'—',cidade:g('nc-cid'),obs:g('nc-obs'),cos:[ME_COS],med,medEm:dia(0),perguntaEm:dia(0),alerta:null};S.cli.push(c);save();
+  if(U.draft&&U.draft.step===1){U.draft.cli=c.id;U.draft.step=2;U.hist=[];U.view=U.tab='k-novo';render();toast('Cliente cadastrada');return}
+  U.hist=[];U.view='k-cliente';U.p=c.id;render();toast('Cliente cadastrada')},
+ novoPara(t){U.draft=newDraft(t.dataset.p);U.hist=[];U.tab=U.view='k-novo';U.p=null;render()},
+ novoOrc(){U.hist=[];U.tab=U.view='k-novo';U.p=null;render()},
+ wzNext(){const d=U.draft;
+  if(d.step===1&&!d.cli){toast('Escolha a cliente');return}
+  if(d.step===2){const e=validaPecas(d);if(e){toast(e);return}}
+  if(d.step===3){const e=valida(d.ent);if(e){toast(e);return}}
+  d.step++;render()},
+ wzBack(){U.draft.step--;render()},
+ addPeca(){U.draft.it.push(novaPeca());render(false)},
+ rmPeca(t){U.draft.it.splice(+t.dataset.i,1);render(false)},
+ addSv(t){U.draft.it[+t.dataset.i].servs.push({nome:'',v:'',outro:false});render(false)},
+ rmSv(t){const it=U.draft.it[+t.dataset.i];it.servs.splice(+t.dataset.j,1);if(!it.servs.length)it.servs.push({nome:'',v:'',outro:false});render(false)},
+ entSel(t){U.draft.ent=t.dataset.v;render(false)},
+ addServ(){S.serv.push({id:'s'+Date.now(),nome:'Novo serviço',v:0});save();render(false);const l=S.serv[S.serv.length-1];const el=document.getElementById('sn-'+l.id);if(el){el.focus();el.select()}},
+ rmServ(t){S.serv=S.serv.filter(s=>s.id!==t.dataset.id);save();render(false);toast('Serviço removido')},
+ foto(t){U.ft={k:'d',i:+t.dataset.i};file.click()},
+ fotoPed(t){U.ft={k:'p',p:t.dataset.p,i:+t.dataset.i};file.click()},
+ salvarPed(){salvarDraft();render();toast('Orçamento salvo e entrega agendada')},
+ plano(){toast('No protótipo nada é cobrado.')}
+};
+const C={
+ cid(t){U.b.cid=t.value;render(false)},
+ ent(t){const p=ped(t.dataset.p),e=valida(t.value);if(e){toast(e);t.value=p.ent;return}p.ent=t.value;save();render(false);toast('Data de entrega atualizada')}
+};
+function draftSet(t,chg){const d=U.draft;if(!d)return;const f=t.dataset.f;
+ if(f==='cli'){d.cli=t.value;return}
+ if(f==='ent'){if(!chg)return;const e=valida(t.value);if(e){toast(e);t.value=d.ent;return}d.ent=t.value;render(false);return}
+ const it=d.it[+t.dataset.i];
+ if(f==='peca'){if(chg){it.peca=t.value;render(false)}return}
+ const s=it.servs[+t.dataset.j];
+ if(f==='sv'){if(!chg)return;if(t.value==='__outro'){s.outro=true;s.nome=''}else{s.outro=false;s.nome=t.value;const x=S.serv.find(z=>z.nome===t.value);if(x)s.v=x.v}render(false);if(s.outro){const el=document.getElementById(`n-sn-${t.dataset.i}-${t.dataset.j}`);if(el)el.focus()}return}
+ if(f==='sn'){s.nome=t.value;return}
+ if(f==='v'){s.v=t.value===''?'':(parseFloat(t.value)||0);const a=document.getElementById('st-'+t.dataset.i),b=document.getElementById('tot');if(a)a.textContent=brl(subt(it));if(b)b.textContent=brl(d.it.reduce((x,i)=>x+subt(i),0))}
+}
+
+document.addEventListener('click',e=>{
+ const snd=e.target.closest('[data-send]');if(snd){salvarDraft();setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
+ const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
+ if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();return}
+ if(t.dataset.go){U.hist.push([U.view,U.p]);U.view=t.dataset.go;U.p=t.dataset.p||null;render();return}
+ const f=A[t.dataset.act];if(f){e.preventDefault();f(t)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg&&C[t.dataset.chg])C[t.dataset.chg](t);if(t.dataset.f)draftSet(t,true);
+ if(t.dataset.sc){const s=S.serv.find(x=>x.id===t.dataset.id);if(s){if(t.dataset.sc==='v')s.v=parseFloat(t.value)||0;else s.nome=t.value.trim()||s.nome;save();toast('Serviço atualizado')}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)draftSet(t,false);if(t.id==='q-cli'){const q=t.value.toLowerCase();document.querySelectorAll('#lc [data-n]').forEach(b=>b.hidden=!b.dataset.n.includes(q))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+file.addEventListener('change',()=>{const f=file.files[0];if(!f||!U.ft)return;const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const du=cv.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);file.value='';
+  if(U.ft.k==='d'&&U.draft)U.draft.it[U.ft.i].f=du;else if(U.ft.k==='p'){ped(U.ft.p).it[U.ft.i].f=du;save()}render(false);toast('Foto adicionada')};
+ img.onerror=()=>{toast('Não consegui abrir essa imagem');file.value=''};img.src=url});
+
+window.alfBack=()=>{if(!sheet.hidden){closeSheet();return true}if(U.hist.length){A.back();return true}if(U.view==='k-novo'&&U.draft&&U.draft.step>1){A.wzBack();return true}if(U.view==='k-agenda'&&U.todas){A.todas();return true}if(U.view!==U.tab){U.view=U.tab;U.p=null;render();return true}return false};
+render();
+if(!S.visto&&location.hash!=='#costureira'&&location.hash!=='#cliente')welcome();
+else if(U.perfil==='cliente')avisosCliente();
+}
+</script>
+</body>
+</html>

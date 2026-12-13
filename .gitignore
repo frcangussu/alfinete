@@ -1,0 +1,6 @@
+# Chave de assinatura do APK: fica FORA do repositório
+*.jks
+*.keystore
+keystore.properties
+# Saída do build
+android/build/

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="bg">#EDE4D3</color>
+  <style name="T" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:colorPrimary">#4E6650</item>
+    <item name="android:colorPrimaryDark">#4E6650</item>
+    <item name="android:colorAccent">#D7A39A</item>
+    <item name="android:windowBackground">@color/bg</item>
+  </style>
+</resources>
