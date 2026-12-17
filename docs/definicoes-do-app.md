@@ -19,6 +19,24 @@ O Alfinete é um marketplace nacional, grátis para clientes e pago pelas costur
 | Cliente | Usa de graça |
 | Plataforma | Somente celular |
 
+## Cadastro e acesso
+
+O cadastro pede só nome e celular, para clientes e para costureiras. O celular é confirmado com um código de 6 dígitos enviado por SMS (verificação em duas etapas).
+
+| Situação | O que o app pede | Código por SMS |
+| --- | --- | --- |
+| Costureira cria a conta | Nome e celular | Sim |
+| Cliente cria a própria conta (cadastro ativo) | Nome e celular | Sim |
+| Costureira cadastra uma cliente (cadastro passivo) | Nome e celular da cliente | Não |
+| Cliente cadastrada pela costureira instala o app | Nome e celular; o app avisa que já existe um cadastro e oferece ligar os dois | Sim, para ligar o cadastro |
+| Entrar numa conta que já existe | Celular | Sim |
+| Trocar o celular da própria conta | Novo celular | Sim, sempre |
+
+- Toda troca de celular exige o código de novo.
+- A costureira só troca o celular de uma cliente que ainda não usa o app. Depois que a cliente liga o cadastro, só ela troca o próprio celular.
+- Se a costureira cadastra um celular que já tem conta de cliente, o app só acrescenta a cliente à lista dela.
+- As medidas não fazem parte do cadastro: a costureira preenche depois, na ficha da cliente.
+
 ## Funcionalidades definidas
 
 Cada funcionalidade abaixo foi decidida e já pode ser testada no protótipo.
@@ -100,7 +118,7 @@ A paleta escolhida é a "Linho e sálvia": fundo claro de linho, verde musgo com
 
 ## Protótipo e suposições a validar
 
-O protótipo navegável está em [Alfinete protótipo](https://claude.ai/artifact/VUsseto3tU46sjx5Ehppas). Ele abre no celular, permite trocar entre os perfis cliente e costureira no topo da tela e usa dados fictícios. O que cada pessoa faz fica salvo só no navegador ou no celular dela. Também há uma versão para Android, um arquivo APK que pode ser enviado pelo WhatsApp e instalado fora da Play Store. No protótipo, a notificação no celular é simulada dentro do app.
+O protótipo navegável está em [Alfinete protótipo](https://claude.ai/artifact/VUsseto3tU46sjx5Ehppas). Ele abre no celular, permite trocar entre os perfis cliente e costureira no topo da tela e usa dados fictícios. O que cada pessoa faz fica salvo só no navegador ou no celular dela. Também há uma versão para Android, um arquivo APK que pode ser enviado pelo WhatsApp e instalado fora da Play Store. No protótipo, a notificação no celular é simulada dentro do app, nenhum SMS é enviado e o código de confirmação é sempre 123456.
 
 As suposições abaixo foram usadas no protótipo e ainda precisam ser decididas pelos sócios:
 
@@ -109,9 +127,12 @@ As suposições abaixo foram usadas no protótipo e ainda precisam ser decididas
 - [ ] O pedido passa por quatro etapas: orçado, em costura, pronto e entregue.
 - [ ] A localização usa cidade e bairro, sem GPS.
 - [ ] Cada cliente tem uma única ficha de medidas, tirada pela costureira que a atende.
-- [ ] Quando a cliente procura uma costureira nova, o primeiro contato é pelo WhatsApp, e é a costureira quem cadastra a cliente.
+- [ ] A cliente combina o serviço pelo WhatsApp, e a costureira a adiciona pelo celular.
 - [ ] Especialidades usadas na busca: ajustes e consertos, vestidos de festa, noivas, roupas sob medida, alfaiataria, moda praia, infantil e uniformes.
 - [ ] Feriados bloqueados: os nacionais (inclusive Sexta-feira Santa e Consciência Negra), mais Carnaval e Corpus Christi, que são pontos facultativos. Feriados estaduais e municipais ainda não entram.
 - [ ] O "dia menos cheio" é medido pelo número de entregas marcadas no dia, não pelo número de peças.
 - [ ] A costureira nunca entrega em sábado, domingo ou feriado.
 - [ ] Um serviço novo digitado no orçamento vale só para aquele orçamento e não entra na lista de preços padrão.
+- [ ] O código de confirmação tem 6 dígitos e chega por SMS.
+- [ ] Ao ligar o cadastro feito pela costureira, vale o nome que a cliente digitou.
+- [ ] Cada celular tem no máximo uma conta de cliente e uma de costureira.
