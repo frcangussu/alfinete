@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alfinete protótipo</title>
-<meta name="claude:search" content="Protótipo navegável do Alfinete, um aplicativo de celular que liga costureiras e clientes. Começa com o cadastro de cliente ou costureira por nome e celular, confirmado por código. Dá para testar como cliente (buscar costureiras por cidade, especialidade e estrelas, acompanhar pedidos e peças finalizadas, receber avisos, avaliar) ou como costureira (agenda de entregas do dia, fichas com medidas, orçamento em etapas com várias peças e serviços, preços padrão, data de entrega sugerida em dias úteis, envio pelo WhatsApp). Visual em tons de linho e verde musgo, com dados fictícios.">
+<meta name="claude:search" content="Protótipo navegável do Alfinete, um aplicativo de celular que liga costureiras e clientes. Organiza cada orçamento numa sacola com link de acompanhamento. Começa com o cadastro de cliente ou costureira por nome e celular, confirmado por código. Dá para testar como cliente (buscar costureiras por cidade, especialidade e estrelas, acompanhar pedidos e peças finalizadas, receber avisos, avaliar) ou como costureira (agenda de entregas do dia, fichas com medidas, orçamento em etapas com várias peças e serviços, preços padrão, data de entrega sugerida em dias úteis, envio pelo WhatsApp). Visual em tons de linho e verde musgo, com dados fictícios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -197,7 +197,9 @@ const valida=s=>{if(!s)return 'Escolha uma data';if(s<minEnt())return `A data m�
 
 const ESP=['Ajustes e consertos','Vestidos de festa','Noivas','Roupas sob medida','Alfaiataria','Moda praia','Infantil','Uniformes'];
 const CID=['São Paulo, SP','Rio de Janeiro, RJ','Belo Horizonte, MG','Recife, PE','Porto Alegre, RS','Curitiba, PR','Salvador, BA'];
-const PECAS=['Vestido','Calça','Saia','Camisa','Blazer','Blusa','Outro'];
+const PECAS=['Vestido','Calça','Saia','Camisa','Blazer','Blusa'];
+const DL='https://claude.ai/artifact/VUsseto3tU46sjx5Ehppas#sacola-';
+const novoCod=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 const KIND={Vestido:'vestido','Calça':'calca',Saia:'saia',Camisa:'camisa',Blazer:'blazer',Blusa:'blusa',Outro:'blusa'};
 const MED=[['busto','Busto'],['cintura','Cintura'],['quadril','Quadril'],['ombro','Ombro a ombro'],['pescoco','Pescoço'],['costas','Largura das costas'],['braco','Comprimento do braço'],['punho','Punho'],['altBusto','Altura do busto'],['cintJoelho','Cintura ao joelho'],['entrepernas','Entrepernas'],['calca','Comprimento da calça'],['coxa','Coxa'],['altura','Altura total']];
 const MUD=['Ganho de peso','Perda de peso','Gravidez ou pós-parto','Outro motivo'];
@@ -260,7 +262,7 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.cost||!S.serv)S=seed();
-if(!S.me)S.me={cli:'cl1',cos:'c1'};S.cli.forEach(c=>{if(c.ok===undefined){c.ok=true;c.origem=c.id==='cl1'?'cliente':'costureira'}});
+if(!S.me)S.me={cli:'cl1',cos:'c1'};S.ped.forEach((p,i)=>{if(!p.n){p.n=i+11;p.code=['K7M2QX','R4T8BN','H3W9PD','Z6C2LV','M8Q4XS','J5N7EA','P2K9UF','D7H3GW','T4V6YC','B9X2RM','W3L8QE','F6Y4NK'][i]||novoCod();p.env=p.env||null}});S.cli.forEach(c=>{if(c.ok===undefined){c.ok=true;c.origem=c.id==='cl1'?'cliente':'costureira'}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não deu para salvar neste aparelho')}};
 const cost=id=>S.cost.find(c=>c.id===id);
 const cli=id=>S.cli.find(c=>c.id===id);
@@ -269,6 +271,9 @@ const subt=it=>it.servs.reduce((s,x)=>s+(+x.v||0),0);
 const total=p=>p.it.reduce((s,i)=>s+subt(i),0);
 const nserv=p=>p.it.reduce((s,i)=>s+i.servs.length,0);
 const byEnt=(a,b)=>a.ent<b.ent?-1:a.ent>b.ent?1:0;
+const sacN=p=>`Sacola ${String(p.n).padStart(4,'0')}`;
+const minhasPecas=()=>{const k=cost(S.me.cos);return k.pecas||(k.pecas=[])};
+const pecasLista=()=>[...PECAS,...minhasPecas()];
 const resumo=p=>{const n=nserv(p);return `${[...new Set(p.it.map(i=>i.peca))].join(', ')} · ${n} ${n>1?'serviços':'serviço'}`};
 const loc=c=>[c.bairro,c.cidade].filter(x=>x&&x!=='—').join(', ')||'Local não informado';
 const fmtTel=v=>{const d=v.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11);if(d.length<3)return d;const a=d.slice(0,2),b=d.slice(2);return `(${a}) ${b.length>5?b.slice(0,b.length-4)+'-'+b.slice(-4):b}`};
@@ -278,8 +283,8 @@ const meusCli=()=>S.cli.filter(c=>c.cos.includes(S.me.cos));
 const carga=s=>S.ped.filter(p=>p.co===S.me.cos&&p.st!=='concluido'&&p.ent===s).length;
 const opcoes=()=>{const a=[proxUtil(dia(0),3)];while(a.length<8)a.push(proxUtil(a[a.length-1],1));return a};
 const sugerida=()=>opcoes().reduce((b,d)=>carga(d)<carga(b)?d:b);
-const novaPeca=()=>({peca:'Vestido',f:null,servs:[{nome:'',v:'',outro:false}]});
-const newDraft=(cl='')=>({step:cl?2:1,cli:cl,it:[novaPeca()],ent:null});
+const novaPeca=()=>({peca:'Vestido',outro:false,f:null,servs:[{nome:'',v:'',outro:false}]});
+const newDraft=(cl='')=>({step:cl?2:1,cli:cl,it:[novaPeca()],ent:null,code:novoCod()});
 const unread=()=>S.notif.filter(n=>n.cl===S.me.cli&&!n.lida);
 const notify=(p,tipo,txt,ti)=>S.notif.unshift({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),cl:p.cl,p:p.id,tipo,txt,ti,d:dia(0),lida:false});
 
@@ -293,10 +298,10 @@ const waBtn=(n,msg,small)=>`<a class="btn wa${small?' ico':' full'}" href="${waL
 const steps=p=>{const x=STI[p.st];return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=x?'on':''}"></i>`).join('')}</div><div class="steplab"><span>Orçado</span><span>Em costura</span><span>Pronto</span><span>Entregue</span></div>`};
 const prog=p=>{const d=p.it.filter(i=>i.done).length;return `<div class="sm" style="margin-top:6px">${d} de ${p.it.length} ${p.it.length>1?'peças finalizadas':'peça finalizada'}</div><div class="pbar"><i style="width:${Math.round(d/p.it.length*100)}%"></i></div>`};
 const pecas=(p,who)=>p.it.map((it,n)=>{const ed=who==='k'&&p.st!=='concluido';return `<div class="item">${ed?`<button class="upl" data-act="fotoPed" data-p="${p.id}" data-i="${n}" aria-label="Trocar foto da peça">${photo(it.f)}</button>`:photo(it.f,'lg')}<div class="sp"><div class="row" style="gap:8px"><b class="sp">${esc(it.peca)}</b>${it.done?'<span class="st pronto">Finalizada</span>':p.st==='concluido'?'':'<span class="st">Em costura</span>'}</div>${it.servs.map(s=>`<div class="sl"><span>${esc(s.nome)}</span><span>${brl(s.v)}</span></div>`).join('')}<div class="sl" style="color:var(--ink);font-weight:700"><span>Subtotal</span><span>${brl(subt(it))}</span></div>${ed?`<button class="btn ${it.done?'sec':''} sm full" data-act="pecaOk" data-p="${p.id}" data-i="${n}">${it.done?'Desfazer: voltar para em costura':`${ic('check')}Marcar peça como finalizada`}</button>`:''}</div></div>`}).join('');
-const pedCard=(p,who)=>{const o=who==='c'?cost(p.co).nome:cli(p.cl).nome;const al=who==='k'&&cli(p.cl).alerta;return `<button class="card" data-go="${who}-pedido" data-p="${p.id}"><div class="row"><div>${photo(p.it[0].f)}</div><div class="sp"><b>${esc(who==='c'?resumo(p):o)}</b><div class="sm mute">${esc(who==='c'?o:resumo(p))}</div>${p.st==='concluido'?`<div class="sm">Entregue em ${fd(p.fim||p.ent)}</div>`:`<div class="sm">Entrega: <b>${rel(p.ent)}</b></div>`}${al?'<span class="tag rosa">Conferir medidas</span>':''}</div><div style="text-align:right"><span class="st ${p.st}">${STL[p.st]}</span><div class="sm" style="margin-top:6px"><b>${brl(total(p))}</b></div></div></div>${p.st==='costura'?prog(p):''}</button>`};
+const pedCard=(p,who)=>{const o=who==='c'?cost(p.co).nome:cli(p.cl).nome;const al=who==='k'&&cli(p.cl).alerta;return `<button class="card" data-go="${who}-pedido" data-p="${p.id}"><div class="row"><div>${photo(p.it[0].f)}</div><div class="sp"><b>${who==='c'?sacN(p):esc(o)}</b><div class="sm mute">${who==='c'?`${esc(resumo(p))} · ${esc(o)}`:`${sacN(p)} · ${esc(resumo(p))}`}</div>${p.st==='concluido'?`<div class="sm">Entregue em ${fd(p.fim||p.ent)}</div>`:`<div class="sm">Entrega: <b>${rel(p.ent)}</b></div>`}${al?'<span class="tag rosa">Conferir medidas</span>':''}</div><div style="text-align:right"><span class="st ${p.st}">${STL[p.st]}</span><div class="sm" style="margin-top:6px"><b>${brl(total(p))}</b></div></div></div>${p.st==='costura'?prog(p):''}</button>`};
 const alertTxt=a=>`${esc(a.o.join(', ')||'Medidas mudaram')}${a.nota?` · “${esc(a.nota)}”`:''}`;
 const avList=c=>c.av.map(a=>`<div class="li" style="display:block"><div class="row"><b class="sp">${esc(a.nome)}</b>${stars(a.e)}</div>${a.t?`<p class="sm">${esc(a.t)}</p>`:''}<div class="sm mute">${fdl(a.d)}</div></div>`).join('')||'<p class="mute">Ainda sem avaliações.</p>';
-const msgOrc=(cl,it,ent)=>{const c=cli(cl),me=cost(S.me.cos),t=it.reduce((s,i)=>s+subt(i),0);return `Olá, ${first(c.nome)}! Aqui é a ${first(me.nome)}. Segue o seu orçamento:\n\n${it.map(i=>`*${i.peca}*\n${i.servs.map(s=>`• ${s.nome}: ${brl(s.v)}`).join('\n')}`).join('\n\n')}\n\n*Total: ${brl(t)}*\nEntrega prevista: ${fdx(ent)}\n\nVocê acompanha cada peça pelo app Alfinete.`};
+const msgOrc=(cl,it,ent,code)=>{const c=cli(cl),me=cost(S.me.cos),t=it.reduce((s,i)=>s+subt(i),0);return `Olá, ${first(c.nome)}! Aqui é a ${first(me.nome)}. Segue o orçamento da sua sacola:\n\n${it.map(i=>`*${i.peca}*\n${i.servs.map(s=>`• ${s.nome}: ${brl(s.v)}`).join('\n')}`).join('\n\n')}\n\n*Total: ${brl(t)}*\nEntrega prevista: ${fdx(ent)}\n\nAcompanhe sua sacola peça por peça:\n${DL}${code}\n\nSe ainda não tem o app Alfinete, o link leva você à loja para instalar.`};
 const bubble=t=>esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
 
 const V={};
@@ -305,8 +310,8 @@ V['c-home']=()=>{
  const at=ps.filter(p=>p.st!=='concluido').sort(byEnt),conc=ps.filter(p=>p.st==='concluido').sort(byEnt).reverse(),pend=conc.filter(p=>!p.av),prontos=at.filter(p=>p.st==='pronto');
  const ask=!me.alerta&&-diff(me.perguntaEm)>=30;
  const nts=S.notif.filter(n=>n.cl===S.me.cli).slice(0,4);
- return `<section class="hero"><h1>Olá, ${esc(first(me.nome))}</h1><p>${at.length?`Você tem ${at.length} ${at.length>1?'pedidos':'pedido'} em andamento.`:'Nenhum pedido em andamento.'}</p>${tapeSvg()}</section>
- ${prontos.map(p=>`<div class="card ready"><div class="row"><div class="okc" style="width:48px;height:48px;margin:0;background:#EDE4D3"><svg viewBox="0 0 24 24" fill="none" stroke="#4E6650" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px">${I.check}</svg></div><div class="sp"><b style="font-size:18px">Seu pedido está pronto!</b><div class="sm">${esc(resumo(p))} · ${esc(cost(p.co).nome)}</div></div></div><button class="btn full" style="background:#EDE4D3;color:#2E3330;margin-top:12px" data-go="c-pedido" data-p="${p.id}">Ver pedido e combinar retirada</button></div>`).join('')}
+ return `<section class="hero"><h1>Olá, ${esc(first(me.nome))}</h1><p>${at.length?`Você tem ${at.length} ${at.length>1?'sacolas':'sacola'} em andamento.`:'Nenhuma sacola em andamento.'}</p>${tapeSvg()}</section>
+ ${prontos.map(p=>`<div class="card ready"><div class="row"><div class="okc" style="width:48px;height:48px;margin:0;background:#EDE4D3"><svg viewBox="0 0 24 24" fill="none" stroke="#4E6650" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px">${I.check}</svg></div><div class="sp"><b style="font-size:18px">Sua sacola está pronta!</b><div class="sm">${esc(resumo(p))} · ${esc(cost(p.co).nome)}</div></div></div><button class="btn full" style="background:#EDE4D3;color:#2E3330;margin-top:12px" data-go="c-pedido" data-p="${p.id}">Ver sacola e combinar retirada</button></div>`).join('')}
  ${ask?`<div class="card ask"><b>Suas medidas mudaram desde a última vez?</b><p class="sm mute">Perguntamos a cada 30 dias para a sua costureira acertar o caimento. <span class="sup">Suposição</span></p><div class="g2" style="margin-top:10px"><button class="btn sec" data-act="medNao">Não mudaram</button><button class="btn" data-act="medSim">Sim, mudaram</button></div></div>`:''}
  ${me.alerta?`<div class="card alert"><b>Você avisou em ${fd(me.alerta.em)} que suas medidas mudaram.</b><p class="sm">Sua costureira vai conferir no próximo atendimento.</p></div>`:''}
  ${pend.map(p=>`<div class="card alert"><div class="row"><div class="sp"><b>Como foi o serviço de ${esc(first(cost(p.co).nome))}?</b><div class="sm">${esc(resumo(p))} · entregue em ${fd(p.fim)}</div></div><button class="btn" data-act="avaliar" data-p="${p.id}">Avaliar</button></div></div>`).join('')}
@@ -317,9 +322,9 @@ V['c-home']=()=>{
 };
 V['c-pedido']=id=>{
  const p=ped(id),c=cost(p.co);
- return `${backBtn()}<h1>${esc(resumo(p))}</h1>
+ return `${backBtn()}<h1 style="margin-bottom:2px">${sacN(p)}</h1><p class="mute" style="margin:0 0 12px">${esc(resumo(p))}</p>
  ${p.st==='pronto'?`<div class="card ready"><b style="font-size:18px">Tudo pronto para retirar</b><p class="sm">Todas as peças foram finalizadas. Combine a retirada com ${esc(first(c.nome))}.</p></div>`:''}
- <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button class="sp" data-go="c-cost" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">${esc(loc(c))}</div></button>${waBtn(c.wa,`Olá, ${first(c.nome)}! É sobre o meu pedido no Alfinete (${resumo(p)}).`,1)}</div></div>
+ <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button class="sp" data-go="c-cost" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">${esc(loc(c))}</div></button>${waBtn(c.wa,`Olá, ${first(c.nome)}! É sobre a minha ${sacN(p).toLowerCase()} no Alfinete (${resumo(p)}).`,1)}</div></div>
  <div class="card"><div class="sm mute">${p.st==='concluido'?'Entregue em':'Entrega prevista'}</div><div class="big">${p.st==='concluido'?fdl(p.fim||p.ent):rel(p.ent)}</div>${p.st!=='concluido'?`<div class="sm mute">${fdx(p.ent)}</div>${prog(p)}`:''}${steps(p)}</div>
  <h2>Orçamento peça a peça</h2><div class="card">${pecas(p,'c')}<div class="tot"><span>Total</span><span>${brl(total(p))}</span></div></div>
  <p class="sm mute">O orçamento é lançado pela costureira e não precisa da sua aprovação no app. Você recebe um aviso a cada peça finalizada.</p>
@@ -358,7 +363,7 @@ V['c-medidas']=()=>{
 V['c-conta']=()=>{
  const me=cli(S.me.cli);
  return `<h1>Minha conta</h1><div class="card"><div class="li"><span class="mute">Nome</span><b>${esc(me.nome)}</b></div><div class="li" style="align-items:center"><span class="mute">Celular</span><span class="row" style="gap:8px"><b>${fmtWa(me.wa)}</b><button class="btn sec sm" data-act="trocaTel">Alterar</button></span></div><div class="li" style="border:0"><span class="mute">Cidade</span><b>${esc(loc(me))}</b></div></div>
- <div class="card plan"><b style="font-size:20px">Grátis para clientes</b><p>Buscar costureiras, acompanhar pedidos, ver medidas e avaliar não custa nada. Quem assina o Alfinete é a costureira.</p></div>
+ <div class="card plan"><b style="font-size:20px">Grátis para clientes</b><p>Buscar costureiras, acompanhar sacolas, ver medidas e avaliar não custa nada. Quem assina o Alfinete é a costureira.</p></div>
  <h2>Minhas costureiras</h2>${me.cos.length?'':'<p class="mute">Nenhuma costureira ainda. Quando uma costureira cadastrar você pelo seu celular, ela aparece aqui.</p>'}${me.cos.map(id=>{const c=cost(id);return `<button class="card row" data-go="c-cost" data-p="${id}"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm">${stars(nota(c))} ${nf(nota(c))}</div></div></button>`}).join('')}
  <button class="btn sec full" data-act="sobre">Sobre este protótipo</button><button class="btn sec full" data-act="sair">Sair da conta</button>`;
 };
@@ -372,7 +377,7 @@ V['k-agenda']=()=>{
  const days=[...Array(14)].map((_,i)=>dia(i));
  const lbl=diff(d)===0?'Hoje':diff(d)===1?'Amanhã':DWL[pd(d).getDay()];
  const pcs=doDia.reduce((s,p)=>s+p.it.length,0),pok=doDia.reduce((s,p)=>s+p.it.filter(i=>i.done).length,0);
- const card=p=>{const c=cli(p.cl);return `<div class="card"><button data-go="k-pedido" data-p="${p.id}" style="all:unset;display:flex;gap:12px;cursor:pointer;width:100%"><div>${photo(p.it[0].f)}</div><div class="sp"><div class="row" style="gap:8px"><b class="sp">${esc(c.nome)}</b><span class="st ${p.st}">${STL[p.st]}</span></div><div class="sm mute">${esc(resumo(p))} · ${brl(total(p))}</div>${c.alerta?'<span class="tag rosa">Conferir medidas</span>':''}${prog(p)}</div></button><div class="row" style="margin-top:10px">${waBtn(c.wa,p.st==='pronto'?`Olá, ${first(c.nome)}! Seu pedido (${resumo(p)}) está pronto para retirar.`:`Olá, ${first(c.nome)}! É sobre o seu pedido (${resumo(p)}).`,1)}${p.st==='pronto'?`<button class="btn sp" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button>`:`<button class="btn sec sp" data-go="k-pedido" data-p="${p.id}">Ver peças</button>`}</div></div>`};
+ const card=p=>{const c=cli(p.cl);return `<div class="card"><button data-go="k-pedido" data-p="${p.id}" style="all:unset;display:flex;gap:12px;cursor:pointer;width:100%"><div>${photo(p.it[0].f)}</div><div class="sp"><div class="row" style="gap:8px"><b class="sp">${esc(c.nome)}</b><span class="st ${p.st}">${STL[p.st]}</span></div><div class="sm mute">${esc(resumo(p))} · ${brl(total(p))}</div>${c.alerta?'<span class="tag rosa">Conferir medidas</span>':''}${prog(p)}</div></button><div class="row" style="margin-top:10px">${waBtn(c.wa,p.st==='pronto'?`Olá, ${first(c.nome)}! Sua ${sacN(p).toLowerCase()} (${resumo(p)}) está pronta para retirar.`:`Olá, ${first(c.nome)}! É sobre a sua ${sacN(p).toLowerCase()} (${resumo(p)}).`,1)}${p.st==='pronto'?`<button class="btn sp" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button>`:`<button class="btn sec sp" data-go="k-pedido" data-p="${p.id}">Ver peças</button>`}</div></div>`};
  if(U.todas){const g={};ps.filter(p=>diff(p.ent)>=0).forEach(p=>(g[p.ent]=g[p.ent]||[]).push(p));
   return `<h1>Próximas entregas</h1><button class="btn sec full" data-act="todas" style="margin-bottom:8px">Voltar para a agenda do dia</button>${Object.keys(g).sort().map(k=>`<h2>${rel(k)}${diff(k)<2?` · ${fd(k)}`:''} <span class="sm mute">(${g[k].length})</span></h2>${g[k].map(p=>pedCard(p,'k')).join('')}`).join('')}`}
  return `<h1>Entregas do dia</h1>
@@ -387,11 +392,12 @@ V['k-agenda']=()=>{
 };
 V['k-pedido']=id=>{
  const p=ped(id),c=cli(p.cl);
- const msg=p.st==='pronto'?`Olá, ${first(c.nome)}! Seu pedido (${resumo(p)}) está pronto para retirar.`:`Olá, ${first(c.nome)}! É sobre o seu pedido (${resumo(p)}).`;
- return `${backBtn()}<h1>${esc(resumo(p))}</h1>
+ const msg=p.st==='pronto'?`Olá, ${first(c.nome)}! Sua ${sacN(p).toLowerCase()} (${resumo(p)}) está pronta para retirar.`:`Olá, ${first(c.nome)}! É sobre a sua ${sacN(p).toLowerCase()} (${resumo(p)}).`;
+ return `${backBtn()}<h1 style="margin-bottom:2px">${sacN(p)}</h1><p class="mute" style="margin:0 0 12px">${esc(resumo(p))}</p>
  <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button data-go="k-cliente" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">Ver ficha e medidas</div></button>${waBtn(c.wa,msg,1)}</div>${c.alerta?`<p class="sm" style="margin-top:10px"><span class="tag rosa">Conferir medidas</span> ${alertTxt(c.alerta)}</p>`:''}</div>
  <div class="card"><label class="f" for="k-ent" style="margin-top:0">Data de entrega</label><input type="date" id="k-ent" data-chg="ent" data-p="${p.id}" value="${p.ent}" min="${minEnt()}" ${p.st==='concluido'?'disabled':''}><div class="sm mute" style="margin-top:4px">${fdx(p.ent)}</div>${p.st!=='concluido'?prog(p):''}${steps(p)}
- ${p.st==='pronto'?`<button class="btn full" style="margin-top:12px" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button><p class="sm mute">Ao entregar, a cliente recebe o pedido de avaliação.</p>`:p.st==='concluido'?`<p class="sm" style="margin-top:12px">Entregue em ${fdl(p.fim||p.ent)}.</p>`:`<p class="sm mute" style="margin-top:10px">Marque cada peça quando terminar. A cliente é avisada a cada peça, e quando todas ficam prontas o pedido passa para Pronto.</p>`}</div>
+ ${p.st==='pronto'?`<button class="btn full" style="margin-top:12px" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button><p class="sm mute">Ao entregar, a cliente recebe o pedido de avaliação.</p>`:p.st==='concluido'?`<p class="sm" style="margin-top:12px">Entregue em ${fdl(p.fim||p.ent)}.</p>`:`<p class="sm mute" style="margin-top:10px">Marque cada peça quando terminar. A cliente é avisada a cada peça, e quando todas ficam prontas a sacola passa para Pronta.</p>`}</div>
+ <h2>Link de acompanhamento</h2><div class="card"><p class="sm" style="margin-top:0">${p.env?`Enviado pelo WhatsApp em ${fd(p.env)}.`:'Ainda não enviado.'} Com o app, o link abre esta sacola. Sem o app, leva à loja para instalar.</p><div class="sm" style="overflow-wrap:anywhere;font-weight:600">${DL}${p.code}</div><div class="g2" style="margin-top:10px"><button class="btn sec sm" data-act="copiar" data-v="${DL}${p.code}">Copiar link</button>${waBtn(c.wa,`Olá, ${first(c.nome)}! Acompanhe sua sacola pelo Alfinete: ${DL}${p.code}`,0).replace('btn wa full','btn wa sm').replace('</svg>Conversar no WhatsApp','</svg>Reenviar link')}</div><p class="sm mute" style="margin:12px 0 4px">Ver o que a cliente vê ao tocar no link:</p><div class="g2"><button class="btn sec sm" data-act="simApp" data-p="${p.id}">Com o app</button><button class="btn sec sm" data-act="simLoja" data-p="${p.id}">Sem o app</button></div></div>
  <h2>Peças e serviços</h2><div class="card">${pecas(p,'k')}<div class="tot"><span>Total</span><span>${brl(total(p))}</span></div></div>
  ${p.st==='concluido'?(p.av?`<h2>Avaliação da cliente</h2><div class="card">${stars(p.av.e)}${p.av.t?`<p>${esc(p.av.t)}</p>`:''}</div>`:'<p class="mute">Aguardando a avaliação da cliente.</p>'):''}`;
 };
@@ -406,12 +412,12 @@ V['k-cliente']=id=>{
  return `${backBtn()}<div class="row" style="margin:6px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(loc(c))}</div></div></div>
  ${waBtn(c.wa,`Olá, ${first(c.nome)}! Aqui é a ${first(cost(S.me.cos).nome)}, costureira.`)}
  <div class="card" style="margin-top:12px"><div class="li" style="align-items:center"><span class="mute">Celular</span><span class="row" style="gap:8px"><b>${fmtWa(c.wa)}</b>${c.origem==="costureira"&&!c.ativo?`<button class="btn sec sm" data-act="telCli" data-p="${c.id}">Alterar</button>`:""}</span></div>${c.origem==="costureira"&&!c.ativo?"":`<p class="sm mute" style="margin:4px 0">Ela usa o app: só ela pode trocar o celular, confirmando com um código.</p>`}<div class="li"><span class="mute">Cadastro</span><b>${c.origem==='cliente'?'Feito pela cliente':c.ativo?'Feito por você, já usa o app':'Feito por você'}</b></div><div class="li" style="border:0;display:block"><span class="mute">Observações</span><p>${esc(c.obs)||'—'}</p></div></div>
- ${c.ok?'':`<div class="card"><b>Ainda não usa o app</b><p class="sm mute">Quando ${esc(first(c.nome))} instalar o Alfinete com o celular ${fmtWa(c.wa)}, o app encontra este cadastro e pede a confirmação por código. Aí ela passa a ver pedidos e medidas.</p></div>`}
+ ${c.ok?'':`<div class="card"><b>Ainda não usa o app</b><p class="sm mute">Quando ${esc(first(c.nome))} instalar o Alfinete com o celular ${fmtWa(c.wa)}, o app encontra este cadastro e pede a confirmação por código. Aí ela passa a ver sacolas e medidas.</p></div>`}
  ${c.alerta?`<div class="card alert"><b>Em ${fd(c.alerta.em)} a cliente avisou que as medidas mudaram</b><p class="sm">${alertTxt(c.alerta)}</p><p class="sm">Confira no próximo atendimento.</p><button class="btn full" data-act="conferido" data-p="${c.id}">Medidas conferidas</button></div>`:''}
  <h2>Medidas (cm)</h2><p class="sm mute">${c.medEm?`Última medição: ${fdl(c.medEm)}`:'Ainda sem medidas. Preencha no primeiro atendimento.'}</p>
  <div class="card">${MED.map(([k,l])=>`<div class="med"><label for="m-${k}">${l}</label><input id="m-${k}" type="number" inputmode="decimal" step="0.5" min="0" value="${c.med[k]||''}"></div>`).join('')}</div>
  <button class="btn full" data-act="salvarMed" data-p="${c.id}">Salvar medidas</button>
- <h2>Pedidos</h2>${ps.map(p=>pedCard(p,'k')).join('')||'<p class="mute">Nenhum pedido ainda.</p>'}
+ <h2>Sacolas</h2>${ps.map(p=>pedCard(p,'k')).join('')||'<p class="mute">Nenhuma sacola ainda.</p>'}
  <button class="btn sec full" data-act="novoPara" data-p="${c.id}">${ic('plus')}Novo orçamento para ${esc(first(c.nome))}</button>`;
 };
 V['k-novocli']=()=>`${backBtn()}<h1>Nova cliente</h1><p class="mute">Só nome e celular. A cliente não precisa confirmar nada agora. Quando ela instalar o app com este celular, confirma o número com um código. As medidas você preenche depois, na ficha dela.</p>
@@ -429,8 +435,8 @@ V['k-novo']=()=>{
   <label class="f" for="n-cli">Para qual cliente?</label><select id="n-cli" data-f="cli"><option value="">Escolha a cliente</option>${meusCli().map(c=>`<option value="${c.id}" ${c.id===d.cli?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
   <button class="back" data-go="k-novocli" style="margin-top:6px">${ic('plus')}Cadastrar nova cliente</button>${nav(0)}`;
  if(d.step===2){const tot=d.it.reduce((s,i)=>s+subt(i),0);
-  return `<h1>Peças e serviços</h1>${wz}<p class="sm mute">Para ${esc(cli(d.cli).nome)}. Cada peça pode ter vários serviços. O valor padrão aparece ao escolher o serviço e pode ser alterado.</p>
-  ${d.it.map((it,i)=>`<div class="fi"><div class="row" style="align-items:flex-start"><button class="upl" data-act="foto" data-i="${i}" aria-label="Adicionar foto da peça">${it.f?`<img src="${esc(it.f)}" alt="">`:`${ic('cam')}<span>Foto</span>`}</button><div class="sp"><label class="f" for="n-peca-${i}" style="margin-top:0">Peça ${d.it.length>1?i+1:''}</label><select id="n-peca-${i}" data-f="peca" data-i="${i}">${PECAS.map(o=>`<option ${o===it.peca?'selected':''}>${o}</option>`).join('')}</select></div></div>
+  return `<h1>Peças e serviços</h1>${wz}<p class="sm mute">Sacola de ${esc(cli(d.cli).nome)}. Cada peça pode ter vários serviços. O valor padrão aparece ao escolher o serviço e pode ser alterado.</p>
+  ${d.it.map((it,i)=>`<div class="fi"><div class="row" style="align-items:flex-start"><button class="upl" data-act="foto" data-i="${i}" aria-label="Adicionar foto da peça">${it.f?`<img src="${esc(it.f)}" alt="">`:`${ic('cam')}<span>Foto</span>`}</button><div class="sp"><label class="f" for="n-peca-${i}" style="margin-top:0">Peça ${d.it.length>1?i+1:''}</label><select id="n-peca-${i}" data-f="peca" data-i="${i}">${pecasLista().map(o=>`<option value="${esc(o)}" ${!it.outro&&o===it.peca?'selected':''}>${esc(o)}</option>`).join('')}<option value="__outro" ${it.outro?'selected':''}>Outros: digitar o tipo</option></select>${it.outro?`<input id="n-pn-${i}" style="margin-top:6px" placeholder="Tipo da peça (ex.: macacão)" aria-label="Tipo da peça" data-f="pn" data-i="${i}" value="${esc(it.peca)}">`:''}</div></div>
    ${it.servs.map((s,j)=>`<div class="sv"><select id="n-sv-${i}-${j}" data-f="sv" data-i="${i}" data-j="${j}" aria-label="Serviço"><option value="">Escolha o serviço</option>${S.serv.map(x=>`<option value="${esc(x.nome)}" ${!s.outro&&s.nome===x.nome?'selected':''}>${esc(x.nome)} · ${brl(x.v).replace(',00','')}</option>`).join('')}<option value="__outro" ${s.outro?'selected':''}>Outro: digitar serviço</option></select><input id="n-v-${i}-${j}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$" aria-label="Valor do serviço" data-f="v" data-i="${i}" data-j="${j}" value="${s.v===''?'':s.v}"><button class="x" data-act="rmSv" data-i="${i}" data-j="${j}" aria-label="Remover serviço">×</button></div>${s.outro?`<input id="n-sn-${i}-${j}" style="margin-top:6px" placeholder="Nome do serviço (ex.: bordado)" aria-label="Nome do serviço" data-f="sn" data-i="${i}" data-j="${j}" value="${esc(s.nome)}">`:''}`).join('')}
    <div class="row" style="margin-top:8px"><button class="back" data-act="addSv" data-i="${i}">${ic('plus')}Serviço nesta peça</button><span class="sp"></span><b id="st-${i}">${brl(subt(it))}</b></div>
    ${d.it.length>1?`<div style="text-align:right"><button class="back" data-act="rmPeca" data-i="${i}" style="color:var(--rt)">Remover peça</button></div>`:''}</div>`).join('')}
@@ -445,7 +451,7 @@ V['k-novo']=()=>{
   <label class="f" for="n-ent">Ou escolha outra data</label><input type="date" id="n-ent" data-f="ent" value="${d.ent}" min="${minEnt()}">
   <p class="sm mute">Só dias úteis, a partir de ${fdx(minEnt())}. Fins de semana e feriados nacionais ficam bloqueados.</p>
   <div class="card" style="margin-top:10px"><span class="sm mute">Entrega escolhida</span><div style="font-size:20px;font-weight:800">${fdx(d.ent)}</div></div>${nav(1,'Revisar')}`}
- const c=cli(d.cli),it=d.it.map(i=>({...i,servs:i.servs.filter(s=>s.nome&&+s.v>0)})),msg=msgOrc(d.cli,it,d.ent);
+ const c=cli(d.cli),it=d.it.map(i=>({...i,servs:i.servs.filter(s=>s.nome&&+s.v>0)})),msg=msgOrc(d.cli,it,d.ent,d.code);
  return `<h1>Revisar e enviar</h1>${wz}
   <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><div class="sp"><b>${esc(c.nome)}</b><div class="sm mute">Entrega: ${fdx(d.ent)}</div></div></div></div>
   <h2>A cliente vai receber esta mensagem no WhatsApp</h2>
@@ -453,7 +459,7 @@ V['k-novo']=()=>{
   <a class="btn wa full" style="margin-top:14px" data-send="1" href="${waLink(c.wa,msg)}" target="_blank" rel="noopener">${ic('wa')}Salvar e enviar pelo WhatsApp</a>
   <button class="btn sec full" data-act="salvarPed">Salvar sem enviar</button>
   <button class="back" data-act="wzBack">${ic('back')}Voltar e ajustar</button>
-  <p class="note">O orçamento não precisa de aprovação da cliente: ao salvar, o pedido entra na agenda.</p>`;
+  <p class="note">O orçamento não precisa de aprovação da cliente: ao salvar, a sacola entra na agenda.</p>`;
 };
 V['k-perfil']=()=>{
  const c=cost(S.me.cos),n=nota(c),pl=c.plano;
@@ -467,7 +473,7 @@ V['k-perfil']=()=>{
 };
 
 V['a-ini']=()=>`<div style="text-align:center;padding:28px 0 8px"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#4E6650"/><path d="M50 46L23 73" stroke="#EDE4D3" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="39" r="17" fill="#D7A39A"/><circle cx="51" cy="33" r="5" fill="#f3ddd7"/></svg><h1 style="margin:14px 0 6px">Alfinete</h1><p class="mute">Costureiras e clientes, do orçamento à entrega.</p></div>
- <h2>Criar conta</h2><button class="card row" data-act="cad" data-v="cliente"><div class="av">${ic('user')}</div><div class="sp"><b>Sou cliente</b><div class="sm mute">Grátis. Encontre costureiras e acompanhe seus pedidos.</div></div><span class="chev">${ic('next')}</span></button>
+ <h2>Criar conta</h2><button class="card row" data-act="cad" data-v="cliente"><div class="av">${ic('user')}</div><div class="sp"><b>Sou cliente</b><div class="sm mute">Grátis. Encontre costureiras e acompanhe suas sacolas.</div></div><span class="chev">${ic('next')}</span></button>
  <button class="card row" data-act="cad" data-v="costureira"><div class="av" style="background:var(--rosa);color:#2E3330">${ic('cal')}</div><div class="sp"><b>Sou costureira</b><div class="sm mute">Clientes, orçamentos e entregas. 30 dias grátis.</div></div><span class="chev">${ic('next')}</span></button>
  <button class="btn full" data-act="entrarCom" style="margin-top:10px">Já tenho conta: entrar</button>
  <button class="btn sec full" data-act="exemplo">Explorar com dados de exemplo</button>
@@ -479,7 +485,7 @@ V['a-cad']=()=>{const a=U.auth||{modo:'login'};const login=a.modo==='login'||a.m
  <button class="btn full" style="margin-top:16px" data-act="envCod">Receber código por SMS</button>
  <p class="note">${tel?'Toda troca de celular exige um novo código de confirmação.':login?'Contas de exemplo: Juliana (11) 95555-0111 e Cida (11) 95555-0101.':'O celular é confirmado com um código de 6 dígitos, a verificação em duas etapas.'}</p>`};
 V['a-achou']=()=>{const c=S.cli.find(x=>x.wa===U.auth.tel),quem=c.cos.map(id=>cost(id).nome).join(' e ');return `${backBtn()}<div class="okc" style="margin-top:8px">${ic('users')}</div><h1 style="text-align:center">Já existe um cadastro com este celular</h1>
- <p>${esc(quem)} já cadastrou você no Alfinete. Ao ligar este cadastro à sua conta, você passa a ver seus pedidos, suas medidas e os avisos de peças prontas.</p>
+ <p>${esc(quem)} já cadastrou você no Alfinete. Ao ligar este cadastro à sua conta, você passa a ver suas sacolas, suas medidas e os avisos de peças prontas.</p>
  <div class="card"><div class="li"><span class="mute">Celular</span><b>${fmtWa(U.auth.tel)}</b></div><div class="li" style="border:0"><span class="mute">Cadastrado por</span><b>${esc(quem)}</b></div></div>
  <p class="sm mute">Para sua segurança, confirme que o celular é seu com um código de 6 dígitos por SMS.</p>
  <button class="btn full" data-act="paraCod">Enviar código e ligar cadastro</button>
@@ -489,13 +495,20 @@ V['a-cod']=()=>`${backBtn()}<h1>Digite o código</h1><p class="mute">Enviamos um
  <button class="btn full" style="margin-top:16px" data-act="codOk">Confirmar</button>
  <button class="back" data-act="reenviar">Não recebi: enviar de novo</button>
  <div class="card alert" style="margin-top:14px"><b>Protótipo</b><p class="sm">Nenhum SMS é enviado. Use o código 123456.</p></div>`;
+V['l-loja']=code=>{const p=S.ped.find(x=>x.code===code),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),k=p&&cost(p.co);const bt=[['android','Baixar na Google Play','Android'],['ios','Baixar na App Store','iPhone']];if(ios)bt.reverse();
+ return `${U.hist.length?backBtn():''}<div style="text-align:center;padding:24px 0 6px"><svg width="84" height="84" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#4E6650"/><path d="M50 46L23 73" stroke="#EDE4D3" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="39" r="17" fill="#D7A39A"/><circle cx="51" cy="33" r="5" fill="#f3ddd7"/></svg>
+ <h1 style="margin:14px 0 8px">${k?`${esc(first(k.nome))} enviou o orçamento da sua sacola`:'Você recebeu uma sacola no Alfinete'}</h1><p class="mute">Para acompanhar cada peça até a entrega, instale o app Alfinete. Ele é grátis para clientes.</p></div>
+ ${bt.map(([v,l,sis],i)=>`<button class="btn ${i?'sec':''} full" data-act="loja" data-v="${v}">${l}<span class="sm" style="font-weight:600;opacity:.8">· ${sis}</span></button>`).join('')}
+ <div class="card" style="margin-top:14px"><b>Depois de instalar</b><p class="sm">Entre com o seu celular e confirme o código por SMS. A sacola aparece sozinha, porque a costureira já cadastrou você.</p></div>
+ <p class="note">Protótipo: esta página mostra o que acontece quando a pessoa toca no link sem ter o app. O app real detecta o celular e já mostra o botão da loja certa${ios?' (aqui: iPhone)':''}.</p>
+ <button class="btn sec full" data-act="lojaSair">Explorar o protótipo</button>`};
 const TABS={cliente:[['c-home','Início','home'],['c-busca','Buscar','search'],['c-medidas','Medidas','ruler'],['c-conta','Conta','user']],costureira:[['k-agenda','Agenda','cal'],['k-clientes','Clientes','users'],['k-novo','Orçamento','plus'],['k-perfil','Perfil','user']]};
 const app=document.getElementById('app'),tabs=document.getElementById('tabs'),sheet=document.getElementById('sheet'),panel=document.getElementById('panel'),file=document.getElementById('file'),tEl=document.getElementById('toast'),push=document.getElementById('push');
 let tt,pt;
 function toast(m){tEl.textContent=m;tEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tEl.classList.remove('on'),2800)}
 function render(top=true){
  try{app.innerHTML=V[U.view](U.p)}catch(e){console.error(e);U.view=U.tab=ROOT[U.perfil];U.p=null;app.innerHTML=V[U.view]()}
- const un=unread().length;tabs.hidden=U.view.startsWith('a-');
+ const un=unread().length;tabs.hidden=/^[al]-/.test(U.view);
  tabs.innerHTML=TABS[U.perfil].map(([v,l,i])=>`<button data-tab="${v}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}${l}${v==='c-home'&&un?`<span class="badge">${un}</span>`:''}</button>`).join('');
  document.getElementById('b-cli').setAttribute('aria-pressed',U.perfil==='cliente');
  document.getElementById('b-cos').setAttribute('aria-pressed',U.perfil==='costureira');
@@ -507,10 +520,10 @@ const closeSheet=()=>{sheet.hidden=true;panel.innerHTML='';sheet.classList.remov
 function avisosCliente(){
  const un=unread();if(!un.length)return;
  const n=un[0];
- push.innerHTML=`<span class="pi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12.5 11.5L4 20" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="5.5" fill="#D7A39A"/></svg></span><span class="sp"><span class="sm mute">Alfinete · agora</span><br><b>${n.tipo==='pronto'?'Seu pedido está pronto!':n.tipo==='entregue'?'Pedido entregue':'Peça finalizada'}</b><br><span class="sm">${esc(n.txt)}${un.length>1?` E mais ${un.length-1} ${un.length>2?'avisos':'aviso'}.`:''}</span></span>`;
+ push.innerHTML=`<span class="pi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12.5 11.5L4 20" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="5.5" fill="#D7A39A"/></svg></span><span class="sp"><span class="sm mute">Alfinete · agora</span><br><b>${n.tipo==='pronto'?'Sua sacola está pronta!':n.tipo==='entregue'?'Sacola entregue':'Peça finalizada'}</b><br><span class="sm">${esc(n.txt)}${un.length>1?` E mais ${un.length-1} ${un.length>2?'avisos':'aviso'}.`:''}</span></span>`;
  push.dataset.p=n.p;push.hidden=false;clearTimeout(pt);pt=setTimeout(()=>push.hidden=true,6000);
  const pr=un.find(x=>x.tipo==='pronto');
- if(pr){const p=ped(pr.p),c=cost(p.co);openSheet(`<div class="okc">${ic('check')}</div><h1>Seu pedido está pronto!</h1><p>${esc(first(c.nome))} finalizou todos os serviços de <b>${esc(resumo(p))}</b>.</p><p class="mute">Combine a retirada pelo WhatsApp.</p><button class="btn full" data-act="verPed" data-p="${p.id}">Ver pedido</button>${waBtn(c.wa,`Olá, ${first(c.nome)}! Vi no Alfinete que meu pedido está pronto. Quando posso retirar?`)}<button class="btn sec full" data-act="fechar">Fechar</button><p class="note">No app real este aviso também chega como notificação no celular.</p>`,1)}
+ if(pr){const p=ped(pr.p),c=cost(p.co);openSheet(`<div class="okc">${ic('check')}</div><h1>Sua sacola está pronta!</h1><p>${esc(first(c.nome))} finalizou todos os serviços da <b>${sacN(p).toLowerCase()}</b> (${esc(resumo(p))}).</p><p class="mute">Combine a retirada pelo WhatsApp.</p><button class="btn full" data-act="verPed" data-p="${p.id}">Ver sacola</button>${waBtn(c.wa,`Olá, ${first(c.nome)}! Vi no Alfinete que minha sacola está pronta. Quando posso retirar?`)}<button class="btn sec full" data-act="fechar">Fechar</button><p class="note">No app real este aviso também chega como notificação no celular.</p>`,1)}
  un.forEach(x=>x.lida=true);save();
 }
 const rateSheet=()=>{const p=ped(U.rate.p),c=cost(p.co),e=U.rate.e;const L=['Toque nas estrelas','Ruim','Regular','Bom','Muito bom','Excelente'];
@@ -518,7 +531,7 @@ const rateSheet=()=>{const p=ped(U.rate.p),c=cost(p.co),e=U.rate.e;const L=['Toq
 const sobre=()=>openSheet(`<h1>Sobre este protótipo</h1>
  <p>Use os botões <b>Cliente</b> e <b>Costureira</b> no topo para ver o app pelos dois lados. Tudo é fictício: nomes, telefones, avaliações e valores.</p>
  <p>O que você fizer fica salvo só neste aparelho. Cada pessoa que testar começa com os mesmos dados de exemplo.</p>
- <p><b>Experimente:</b> crie uma cliente como costureira e depois saia e crie a conta dela como cliente, com o mesmo celular.</p><p><b>Também:</b> como costureira, marque as peças de um pedido como finalizadas e depois troque para Cliente para ver os avisos.</p>
+ <p><b>Experimente:</b> crie uma cliente como costureira e depois saia e crie a conta dela como cliente, com o mesmo celular.</p><p><b>Também:</b> como costureira, marque as peças de uma sacola como finalizadas e depois troque para Cliente para ver os avisos.</p>
  <h2>Suposições para validar</h2><ul>
  <li>A pergunta “suas medidas mudaram?” aparece a cada 30 dias.</li>
  <li>Cada cliente tem uma ficha de medidas, tirada pela costureira que a atende.</li>
@@ -527,20 +540,24 @@ const sobre=()=>openSheet(`<h1>Sobre este protótipo</h1>
  <li>A data sugerida é o dia com menos entregas entre os 8 dias úteis a partir do 3º dia útil.</li>
  <li>A localização usa cidade e bairro, sem GPS. Distâncias são simuladas.</li>
  <li>O cadastro pede só nome e celular. O celular é confirmado por um código de 6 dígitos enviado por SMS. No protótipo o código é sempre 123456.</li>
+ <li>Cada orçamento tem uma sacola própria, numerada, com um link de acompanhamento.</li>
+ <li>Um tipo de peça digitado em "Outros" fica salvo só para a costureira que digitou.</li>
  <li>Toda troca de celular da própria conta exige um novo código. A costureira só troca o celular de clientes que ainda não usam o app.</li>
  <li>No cadastro feito pela costureira não há código. Quando a cliente instala o app com o mesmo celular, o app avisa que já existe um cadastro e pede o código para ligar os dois.</li></ul>
  <button class="btn full" data-act="fechar">Continuar testando</button><button class="btn sec full" data-act="reset">Restaurar dados de exemplo</button>`);
 const welcome=()=>openSheet(`<h1>Explorar o Alfinete</h1><p>Você vai usar contas de exemplo: Juliana, a cliente, e Cida, a costureira. Os dados são fictícios.</p><p>Como você quer começar?</p><button class="btn full" data-act="perfil" data-v="cliente">Testar como cliente</button><button class="btn sec full" data-act="perfil" data-v="costureira">Testar como costureira</button><p class="note">Dá para trocar a qualquer momento no topo da tela.</p>`);
 
-function validaPecas(d){for(const it of d.it){if(!it.servs.some(s=>s.nome.trim()&&+s.v>0))return `Escolha ao menos um serviço com valor para a peça ${it.peca}`;if(it.servs.some(s=>s.outro&&!s.nome.trim()))return 'Digite o nome do serviço novo';}return ''}
-function salvarDraft(){const d=U.draft;const p={id:'p'+Date.now(),cl:d.cli,co:S.me.cos,ent:d.ent,st:'costura',it:d.it.map(i=>({peca:i.peca,f:i.f||ph(i.peca),done:false,servs:i.servs.filter(s=>s.nome.trim()&&+s.v>0).map(s=>({nome:s.nome.trim(),v:+s.v}))}))};S.ped.push(p);U.draft=null;save();U.hist=[];U.tab='k-agenda';U.view='k-pedido';U.p=p.id;return p}
+function validaPecas(d){for(const it of d.it){if(!it.peca.trim())return 'Digite o tipo da peça';if(!it.servs.some(s=>s.nome.trim()&&+s.v>0))return `Escolha ao menos um serviço com valor para a peça ${it.peca}`;if(it.servs.some(s=>s.outro&&!s.nome.trim()))return 'Digite o nome do serviço novo';}return ''}
+function salvarDraft(env){const d=U.draft;d.it.forEach(i=>{i.peca=i.peca.trim();if(i.outro&&!pecasLista().some(x=>x.toLowerCase()===i.peca.toLowerCase()))minhasPecas().push(i.peca)});const p={id:'p'+Date.now(),n:Math.max(10,...S.ped.map(x=>x.n||0))+1,code:d.code,env:env?dia(0):null,criado:dia(0),cl:d.cli,co:S.me.cos,ent:d.ent,st:'costura',it:d.it.map(i=>({peca:i.peca,f:i.f||ph(i.peca),done:false,servs:i.servs.filter(s=>s.nome.trim()&&+s.v>0).map(s=>({nome:s.nome.trim(),v:+s.v}))}))};S.ped.push(p);U.draft=null;save();U.hist=[];U.tab='k-agenda';U.view='k-pedido';U.p=p.id;return p}
+function abrirSacola(p){push.hidden=true;closeSheet();S.me.cli=p.cl;S.onb=true;S.visto=true;save();U.perfil='cliente';U.hist=[];U.tab='c-home';U.view='c-pedido';U.p=p.id;render();toast(`Abrindo a ${sacN(p).toLowerCase()} como ${first(cli(p.cl).nome)}`)}
+function abrirLink(){const m=location.hash.match(/^#sacola-([A-Za-z0-9]+)$/);if(!m)return false;const code=m[1].toUpperCase(),p=S.ped.find(x=>x.code===code);if(p)abrirSacola(p);else{U.hist=[];U.view='l-loja';U.p=code;render()}return true}
 function irCli(c){if(U.draft&&U.draft.step===1){U.draft.cli=c.id;U.draft.step=2;U.hist=[];U.view=U.tab='k-novo';render();return}U.hist=[];U.tab='k-clientes';U.view='k-cliente';U.p=c.id;render()}
 function codCli(id){const c=cli(id);openSheet(`<h1>Confirmar celular</h1><p>Enviamos um código por SMS para ${esc(first(c.nome))}, no número ${fmtWa(c.wa)}. Peça o código a ela e digite aqui.</p><input id="pc-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:10px;text-align:center"><p class="note">Protótipo: o código é 123456.</p><button class="btn full" data-act="pcOk" data-p="${id}">Confirmar</button><button class="btn sec full" data-act="pcDepois">Confirmar depois</button>`)}
 function entrar(){const a=U.auth;let msg;
  if(a.modo==='tel'){const me=U.perfil==='costureira'?cost(S.me.cos):cli(S.me.cli);me.wa=a.tel;if(me.ok!==undefined)me.ok=true;save();U.auth=null;U.hist=[];U.view=U.tab;U.p=null;render();toast('Celular alterado e confirmado');return}
  if(a.modo==='login'){const k=S.cost.find(x=>x.wa===a.tel),c=S.cli.find(x=>x.wa===a.tel);if(k){S.me.cos=k.id;U.perfil='costureira'}else{c.ok=true;S.me.cli=c.id;U.perfil='cliente'}msg=`Bem-vinda de volta, ${first((k||c).nome)}!`}
  else if(a.tipo==='costureira'){let k=S.cost.find(x=>x.wa===a.tel);if(!k){k={id:'c'+Date.now(),nome:a.nome,wa:a.tel,bairro:'',cidade:'',esp:[],min:0,bio:'',hor:'',av:[],plano:{status:'Teste grátis',prox:dia(30),desde:dia(0)}};S.cost.push(k);msg=`Conta criada! Bem-vinda, ${first(a.nome)}.`}else msg='Esse celular já tinha conta. Você entrou nela.';S.me.cos=k.id;U.perfil='costureira'}
- else{let c=S.cli.find(x=>x.wa===a.tel);if(c){const quem=c.cos.map(id=>cost(id).nome).join(' e ');if(c.origem==='costureira'&&!c.ativo){c.nome=a.nome||c.nome;c.ativo=true;msg=null;setTimeout(()=>openSheet(`<div class="okc">${ic('check')}</div><h1>Cadastro ligado à sua conta</h1><p>O cadastro feito por ${esc(quem)} agora é seu. Seus pedidos e medidas já estão aqui.</p><button class="btn full" data-act="fechar">Continuar</button>`,1),50)}else msg='Esse celular já tinha conta. Você entrou nela.';c.ok=true}else{c={id:'cl'+Date.now(),nome:a.nome,wa:a.tel,bairro:'',cidade:'',obs:'',cos:[],med:{},medEm:null,perguntaEm:dia(0),alerta:null,ok:true,origem:'cliente',ativo:true};S.cli.push(c);msg=`Conta criada! Bem-vinda, ${first(a.nome)}.`}S.me.cli=c.id;U.perfil='cliente'}
+ else{let c=S.cli.find(x=>x.wa===a.tel);if(c){const quem=c.cos.map(id=>cost(id).nome).join(' e ');if(c.origem==='costureira'&&!c.ativo){c.nome=a.nome||c.nome;c.ativo=true;msg=null;setTimeout(()=>openSheet(`<div class="okc">${ic('check')}</div><h1>Cadastro ligado à sua conta</h1><p>O cadastro feito por ${esc(quem)} agora é seu. Suas sacolas e medidas já estão aqui.</p><button class="btn full" data-act="fechar">Continuar</button>`,1),50)}else msg='Esse celular já tinha conta. Você entrou nela.';c.ok=true}else{c={id:'cl'+Date.now(),nome:a.nome,wa:a.tel,bairro:'',cidade:'',obs:'',cos:[],med:{},medEm:null,perguntaEm:dia(0),alerta:null,ok:true,origem:'cliente',ativo:true};S.cli.push(c);msg=`Conta criada! Bem-vinda, ${first(a.nome)}.`}S.me.cli=c.id;U.perfil='cliente'}
  S.onb=true;S.visto=true;save();U.auth=null;U.hist=[];U.tab=U.view=ROOT[U.perfil];U.p=null;U.draft=null;U.dia=null;render();if(msg)toast(msg);if(U.perfil==='cliente')avisosCliente()}
 const A={
  back(){const h=U.hist.pop();if(h){U.view=h[0];U.p=h[1]}else{U.view=U.tab;U.p=null}render()},
@@ -560,10 +577,10 @@ const A={
  dia(t){U.dia=t.dataset.v;render(false)},
  diaNav(t){const d=U.dia||hojeUtil();U.dia=+t.dataset.v>0?proxUtil(d,1):antUtil(d);render(false)},
  todas(){U.todas=!U.todas;render()},
- status(t){const p=ped(t.dataset.p);p.st=t.dataset.v;if(p.st==='concluido'){p.fim=dia(0);notify(p,'entregue',`Pedido entregue: ${resumo(p)}. Conte como foi avaliando a costureira.`)}save();render(false);toast('Pedido entregue. A cliente vai poder avaliar.')},
+ status(t){const p=ped(t.dataset.p);p.st=t.dataset.v;if(p.st==='concluido'){p.fim=dia(0);notify(p,'entregue',`${sacN(p)} entregue: ${resumo(p)}. Conte como foi avaliando a costureira.`)}save();render(false);toast('Sacola entregue. A cliente vai poder avaliar.')},
  pecaOk(t){const p=ped(t.dataset.p),it=p.it[+t.dataset.i],me=cost(S.me.cos);it.done=!it.done;
   if(it.done){const all=p.it.every(i=>i.done);notify(p,'peca',`${first(me.nome)} finalizou a peça ${it.peca} (${it.servs.map(s=>s.nome).join(', ')}).`,+t.dataset.i);
-   if(all){p.st='pronto';notify(p,'pronto',`${first(me.nome)} finalizou todas as peças de ${resumo(p)}. Combine a retirada.`);toast('Todas as peças prontas. A cliente recebeu o aviso.')}else toast('Peça finalizada. A cliente foi avisada.')}
+   if(all){p.st='pronto';notify(p,'pronto',`${first(me.nome)} finalizou todas as peças da ${sacN(p).toLowerCase()}. Combine a retirada.`);toast('Todas as peças prontas. A cliente recebeu o aviso.')}else toast('Peça finalizada. A cliente foi avisada.')}
   else{if(p.st==='pronto')p.st='costura';S.notif=S.notif.filter(n=>!(n.p===p.id&&!n.lida&&(n.tipo==='pronto'||n.ti===+t.dataset.i)));toast('Peça voltou para em costura')}
   save();render(false)},
  conferido(t){const c=cli(t.dataset.p);c.alerta=null;c.medEm=dia(0);save();render(false);toast('Medidas marcadas como conferidas')},
@@ -581,6 +598,11 @@ const A={
   if(a.modo==='login'&&!S.cost.find(x=>x.wa===a.tel)&&!S.cli.find(x=>x.wa===a.tel)){toast('Não achamos conta com esse celular. Crie uma conta.');return}
   const pre=a.modo==='cad'&&a.tipo==='cliente'&&S.cli.find(x=>x.wa===a.tel&&x.origem==='costureira'&&!x.ativo);
   U.hist.push([U.view,U.p]);U.view=pre?'a-achou':'a-cod';render()},
+ copiar(t){const v=t.dataset.v;try{navigator.clipboard.writeText(v).then(()=>toast('Link copiado'),()=>toast(v))}catch(e){toast(v)}},
+ simApp(t){const p=ped(t.dataset.p);abrirSacola(p)},
+ simLoja(t){U.hist.push([U.view,U.p]);U.view='l-loja';U.p=ped(t.dataset.p).code;render()},
+ loja(t){toast(t.dataset.v==='ios'?'No app real, abre a App Store. O protótipo ainda não está nas lojas.':'No app real, abre a Google Play. O protótipo ainda não está nas lojas.')},
+ lojaSair(){try{history.replaceState(null,'','#')}catch(e){}U.hist=[];if(S.onb){U.tab=U.view=ROOT[U.perfil];U.p=null}else U.view='a-ini';render()},
  trocaTel(){U.auth={modo:'tel'};U.hist.push([U.view,U.p]);U.view='a-cad';render()},
  telCli(t){const c=cli(t.dataset.p);openSheet(`<h1>Alterar celular</h1><p class="mute">${esc(first(c.nome))} ainda não usa o app, então não há código agora. Quando ela instalar, confirma o número.</p><label class="f" for="tc-tel">Novo celular com DDD</label><input id="tc-tel" type="tel" inputmode="tel" data-tel="1" value="${fmtWa(c.wa)}"><button class="btn full" style="margin-top:12px" data-act="telCliOk" data-p="${c.id}">Salvar</button><button class="btn sec full" data-act="fechar">Cancelar</button>`)},
  telCliOk(t){const c=cli(t.dataset.p),w=normTel(document.getElementById('tc-tel').value);if(!w){toast('Preencha o celular com DDD');return}if(S.cli.some(x=>x.wa===w&&x.id!==c.id)){toast('Este celular já é de outra cliente');return}c.wa=w;save();closeSheet();render(false);toast('Celular alterado')},
@@ -618,7 +640,8 @@ function draftSet(t,chg){const d=U.draft;if(!d)return;const f=t.dataset.f;
  if(f==='cli'){d.cli=t.value;return}
  if(f==='ent'){if(!chg)return;const e=valida(t.value);if(e){toast(e);t.value=d.ent;return}d.ent=t.value;render(false);return}
  const it=d.it[+t.dataset.i];
- if(f==='peca'){if(chg){it.peca=t.value;render(false)}return}
+ if(f==='peca'){if(chg){if(t.value==='__outro'){it.outro=true;it.peca=''}else{it.outro=false;it.peca=t.value}render(false);if(it.outro){const el=document.getElementById('n-pn-'+t.dataset.i);if(el)el.focus()}}return}
+ if(f==='pn'){it.peca=t.value;return}
  const s=it.servs[+t.dataset.j];
  if(f==='sv'){if(!chg)return;if(t.value==='__outro'){s.outro=true;s.nome=''}else{s.outro=false;s.nome=t.value;const x=S.serv.find(z=>z.nome===t.value);if(x)s.v=x.v}render(false);if(s.outro){const el=document.getElementById(`n-sn-${t.dataset.i}-${t.dataset.j}`);if(el)el.focus()}return}
  if(f==='sn'){s.nome=t.value;return}
@@ -626,7 +649,7 @@ function draftSet(t,chg){const d=U.draft;if(!d)return;const f=t.dataset.f;
 }
 
 document.addEventListener('click',e=>{
- const snd=e.target.closest('[data-send]');if(snd){salvarDraft();setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
+ const snd=e.target.closest('[data-send]');if(snd){salvarDraft(1);setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
  const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
  if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();return}
  if(t.dataset.go){U.hist.push([U.view,U.p]);U.view=t.dataset.go;U.p=t.dataset.p||null;render();return}
@@ -641,9 +664,11 @@ file.addEventListener('change',()=>{const f=file.files[0];if(!f||!U.ft)return;co
  img.onerror=()=>{toast('Não consegui abrir essa imagem');file.value=''};img.src=url});
 
 window.alfBack=()=>{if(!sheet.hidden){closeSheet();return true}if(U.view==='a-ini')return false;if(U.hist.length){A.back();return true}if(U.view==='k-novo'&&U.draft&&U.draft.step>1){A.wzBack();return true}if(U.view==='k-agenda'&&U.todas){A.todas();return true}if(U.view!==U.tab){U.view=U.tab;U.p=null;render();return true}return false};
-render();
+window.addEventListener('hashchange',abrirLink);
+if(abrirLink()){}
+else{render();
 if(!S.onb&&location.hash!=='#costureira'&&location.hash!=='#cliente'){U.view='a-ini';render()}
-else if(U.perfil==='cliente')avisosCliente();
+else if(U.perfil==='cliente')avisosCliente();}
 }
 </script>
 </body>

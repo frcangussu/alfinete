@@ -53,14 +53,41 @@ Cada funcionalidade abaixo foi decidida e já pode ser testada no protótipo.
 | Busca de costureiras | Por localização, especialidade e número de estrelas | Cliente |
 | Contato | Botão de WhatsApp com link direto, para a cliente e a costureira começarem a conversa | Cliente e costureira |
 
+## Sacola
+
+Cada orçamento é ligado a uma sacola: o pacote de peças que a cliente entrega, com todos os serviços de cada peça. A sacola é o que a cliente acompanha até a entrega.
+
+| Campo da sacola | O que guarda |
+| --- | --- |
+| Número | Sequencial por costureira, por exemplo Sacola 0012 |
+| Código do link | 6 letras e números, usado no link de acompanhamento |
+| Cliente e costureira | Quem entregou e quem faz o serviço |
+| Peças | Tipo da peça, foto e situação (em costura ou finalizada) |
+| Serviços de cada peça | Nome do serviço e valor |
+| Orçamento | Total e data de envio pelo WhatsApp |
+| Entrega | Data marcada |
+| Situação | Orçada, em costura, pronta ou entregue |
+
+### Tipo da peça
+
+- A costureira escolhe o tipo numa lista: vestido, calça, saia, camisa, blazer, blusa e "Outros".
+- Em "Outros", ela digita o tipo, por exemplo macacão. Esse tipo passa a aparecer na lista nas próximas sacolas, mas só para a costureira que digitou.
+
+### Link de acompanhamento
+
+- A mensagem do orçamento enviada pelo WhatsApp leva, além do texto, um link para a tela de acompanhamento da sacola.
+- Se a cliente tem o app, o link abre direto essa sacola.
+- Se não tem, o link leva à loja de aplicativos do celular: Google Play no Android e App Store no iPhone. Depois de instalar e entrar com o celular, a sacola já aparece.
+- A costureira pode copiar ou reenviar o link na tela da sacola.
+
 ## Orçamento, entrega e avisos
 
 O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, antes do envio à cliente.
 
 1. **Cliente:** a costureira escolhe uma cliente cadastrada ou cadastra uma nova.
-2. **Peças e serviços:** cada peça (vestido, calça, saia etc.) pode ter um ou mais serviços, por exemplo barra, troca de forro e ajuste de cintura. Cada peça pode ter uma foto.
+2. **Peças e serviços:** cada peça (vestido, calça, saia etc.) pode ter um ou mais serviços, por exemplo barra, troca de forro e ajuste de cintura. Cada peça pode ter uma foto. Se o tipo não está na lista, a costureira escolhe "Outros" e digita.
 3. **Data de entrega:** o app sugere uma data e a costureira pode trocar por outra.
-4. **Revisar e enviar:** o app mostra o texto que a cliente vai receber e a costureira envia pelo WhatsApp. Também dá para salvar sem enviar.
+4. **Revisar e enviar:** o app mostra o texto que a cliente vai receber, com o link de acompanhamento da sacola, e a costureira envia pelo WhatsApp. Também dá para salvar sem enviar.
 
 ### Serviços e preços padrão
 
@@ -136,3 +163,6 @@ As suposições abaixo foram usadas no protótipo e ainda precisam ser decididas
 - [ ] O código de confirmação tem 6 dígitos e chega por SMS.
 - [ ] Ao ligar o cadastro feito pela costureira, vale o nome que a cliente digitou.
 - [ ] Cada celular tem no máximo uma conta de cliente e uma de costureira.
+- [ ] Cada orçamento tem exatamente uma sacola, e cada sacola tem um único orçamento.
+- [ ] O número da sacola é sequencial por costureira.
+- [ ] Endereço do link de acompanhamento: domínio próprio do Alfinete, ainda a definir. No protótipo o link aponta para a página do protótipo.
