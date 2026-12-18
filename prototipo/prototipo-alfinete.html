@@ -492,9 +492,8 @@ V['k-novo']=()=>{
   <div class="tot" style="margin-top:10px"><span>Total</span><span id="tot">${brl(tot)}</span></div>${nav(1)}`}
  if(d.step===3){const sug=sugerida(),ops=opcoes();if(!d.ent)d.ent=sug;
   return `<h1>Data de entrega</h1>${wz}
-  <div class="card ready"><span class="sm">Data sugerida</span><div class="big">${fdx(sug).replace(', ',',<br>')}</div><p class="sm" style="margin-top:6px">Dia mais livre entre os próximos dias úteis, com pelo menos 3 dias úteis de prazo. ${carga(sug)?`Já tem ${carga(sug)} ${carga(sug)>1?'entregas':'entrega'} nesse dia.`:'Nenhuma entrega marcada nesse dia.'}</p></div>
   <label class="f">Escolha a data</label><div class="dgrid">${ops.map(x=>{const n=carga(x);return `<button data-act="entSel" data-v="${x}" aria-pressed="${d.ent===x}" class="${x===sug?'sug':''}"><span>${DW[pd(x).getDay()]}</span><b>${fd(x)}</b><span class="sm" style="font-size:12px">${n?`${n} ${n>1?'entregas':'entrega'}`:'livre'}</span></button>`}).join('')}</div>
-  <p class="sm mute" style="margin-top:6px">Contorno rosa: data sugerida.</p>
+  <p class="sm mute" style="margin-top:6px">Já vem marcada a data sugerida (contorno rosa): o dia mais livre, com pelo menos 3 dias úteis de prazo.</p>
   <label class="f" for="n-ent">Ou escolha outra data</label><input type="date" id="n-ent" data-f="ent" value="${d.ent}" min="${minEnt()}">
   <p class="sm mute">Só dias úteis, a partir de ${fdx(minEnt())}. Fins de semana e feriados nacionais ficam bloqueados.</p>
   <div class="card" style="margin-top:10px"><span class="sm mute">Entrega escolhida</span><div style="font-size:20px;font-weight:800">${fdx(d.ent)}</div></div>${nav(1,'Revisar')}`}
