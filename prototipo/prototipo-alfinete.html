@@ -298,6 +298,9 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.cost||!S.serv)S=seed();
 if(!S.me)S.me={cli:'cl1',cos:'c1'};S.ped.forEach((p,i)=>{if(!p.n){p.n=i+11;p.code=['K7M2QX','R4T8BN','H3W9PD','Z6C2LV','M8Q4XS','J5N7EA','P2K9UF','D7H3GW','T4V6YC','B9X2RM','W3L8QE','F6Y4NK'][i]||novoCod();p.env=p.env||null}});S.cli.forEach(c=>{if(c.ok===undefined){c.ok=true;c.origem=c.id==='cl1'?'cliente':'costureira'}});
+const AVA=(bg,skin,hair,shirt,longo)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/>${longo?`<path d="M22 50c0-24 10-34 26-34s26 10 26 34v26H22z" fill="${hair}"/>`:''}<path d="M14 96c2-18 16-28 34-28s32 10 34 28z" fill="${shirt}"/><rect x="41" y="56" width="14" height="14" rx="5" fill="${skin}"/><ellipse cx="48" cy="44" rx="17" ry="20" fill="${skin}"/><path d="${longo?'M30 42c0-15 8-24 18-24s19 7 19 22c-8-1-15-6-19-12-4 7-11 12-18 14z':'M31 40c0-13 7-21 17-21s17 7 17 20c-5-4-12-7-17-7s-12 3-17 8z'}" fill="${hair}"/><circle cx="41.5" cy="46" r="2" fill="#2E3330"/><circle cx="54.5" cy="46" r="2" fill="#2E3330"/><path d="M42 55c3.5 3 8.5 3 12 0" stroke="#2E3330" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`);
+const FOTOS={cl2:AVA('#c9d6e8','#c98d64','#3a2a20','#4E6650',0),cl3:AVA('#f1d9d2','#e8b996','#6b3f26','#8FA58A',1),cl4:AVA('#e3ead9','#8a5a3c','#1f1a17','#D7A39A',1)};
+if(!S.fotoEx){S.cli.forEach(c=>{if(FOTOS[c.id]&&!c.foto)c.foto=FOTOS[c.id]});S.fotoEx=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não deu para salvar neste aparelho')}};
 const cost=id=>S.cost.find(c=>c.id===id);
 const cli=id=>S.cli.find(c=>c.id===id);
