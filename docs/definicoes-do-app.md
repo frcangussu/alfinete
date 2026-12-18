@@ -50,6 +50,7 @@ Cada funcionalidade abaixo foi decidida e já pode ser testada no protótipo.
 | Orçamento | Em etapas: cliente, peças e serviços, data de entrega e envio pelo WhatsApp. Cada peça pode ter vários serviços. Não precisa da aprovação da cliente | Costureira |
 | Fotos | Foto de cada peça do orçamento | Costureira |
 | Avaliação | De 1 a 5 estrelas, feita pela cliente quando o serviço termina | Cliente |
+| Foto do perfil | A cliente pode pôr uma foto em Minha conta. A costureira vê essa foto ao lado do nome da cliente (entregas, clientes e sacola); sem foto, aparece a peça ou as iniciais | Cliente |
 | Busca de costureiras | Por localização, especialidade e número de estrelas | Cliente |
 | Contato | Botão de WhatsApp com link direto, para a cliente e a costureira começarem a conversa | Cliente e costureira |
 
