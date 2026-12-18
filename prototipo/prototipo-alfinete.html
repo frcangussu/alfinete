@@ -318,7 +318,7 @@ if(location.hash==='#costureira'){U.perfil='costureira';U.tab=U.view='k-agenda'}
 const photo=(f,cls='')=>typeof f==='string'?`<div class="ph ${cls}"><img src="${esc(f)}" alt="Foto da peça"></div>`:`<div class="ph ${cls}" style="background:${f.bg}"><svg viewBox="0 0 60 60" width="72%" height="72%" aria-hidden="true"><path d="${GARM[f.k]||GARM.blusa}" fill="${f.c}" stroke="rgba(0,0,0,.3)" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
 const backBtn=()=>`<button class="back" data-act="back">${ic('back')}Voltar</button>`;
 const usaApp=c=>c.origem==='cliente'||!!c.ativo;
-const msgPronta=p=>{const c=cli(p.cl);return `Olá, ${first(c.nome)}! Sua ${sacN(p).toLowerCase()} (${resumo(p)}) está pronta para retirar. Acompanhe pelo app Alfinete: ${DL}${p.code}`};
+const msgPronta=p=>{const c=cli(p.cl);const um=p.it.length===1;return `Olá ${first(c.nome)}, ${um?'sua peça ficou pronta e já está disponível':'suas peças ficaram prontas e já estão disponíveis'} para retirada.\n\nInstale o APP para confirmar a retirada: ${DL}${p.code}`};
 const avisoWa=p=>`<div class="bubble" style="margin:10px 0;text-align:left">${esc(msgPronta(p))}</div><a class="btn wa full" href="${waLink(cli(p.cl).wa,msgPronta(p))}" target="_blank" rel="noopener" data-avisa="${p.id}">${ic('wa')}Avisar pelo WhatsApp</a>`;
 const waBtn=(n,msg,small)=>`<a class="btn wa${small?' ico':' full'}" href="${waLink(n,msg)}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${ic('wa')}${small?'':'Conversar no WhatsApp'}</a>`;
 const steps=p=>{const x=STI[p.st];return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=x?'on':''}"></i>`).join('')}</div><div class="steplab"><span>Orçado</span><span>Em costura</span><span>Pronto</span><span>Entregue</span></div>`};
