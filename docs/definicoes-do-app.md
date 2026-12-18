@@ -44,6 +44,7 @@ O cadastro pede só nome e celular, para clientes e para costureiras. O celular 
 - O cadastro inicial da costureira pede só nome e celular. Enquanto faltar o endereço do ateliê, a localização ou os dois, o ícone Perfil fica com uma bolinha laranja.
 - Ao abrir o Perfil, o app pede para completar o cadastro: rua e número, bairro, cidade e estado, e a localização do ateliê.
 - O Perfil da costureira mostra o celular e uma lista de botões (Endereço e localização, Avaliações e especialidades, Saiba como o cliente te vê, Serviços e preços padrão, Assinatura); cada botão abre a sua própria tela, deslizando para a esquerda, com Voltar para retornar ao Perfil. O aviso "Complete seu cadastro" aparece sempre no topo enquanto faltar algum dado.
+- Meus Resultados (no Perfil): total recebido desde o início no Alfinete, gráfico de barras dos últimos 12 meses e um cartão por mês. Fechado, o cartão mostra o mês e o valor; ao tocar, expande aos poucos com peças, clientes atendidas, sacolas entregues e os valores médios por cliente, por peça e por sacola. Só um cartão fica aberto por vez.
 - A localização vem do GPS do celular, com o botão "Usar minha localização atual". Ela é opcional, porque a costureira pode não estar no ateliê naquele momento. Dá para registrar depois.
 
 ## Funcionalidades definidas

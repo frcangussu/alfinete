@@ -11,7 +11,7 @@ Este repositório é um **protótipo navegável** para testes com pessoas, não 
 | Protótipo publicado (abre no celular) | https://claude.ai/artifact/VUsseto3tU46sjx5Ehppas |
 | Documento de definições (versão viva) | https://claude.ai/artifact/3RytwsdQrd8VMDyTvFTwfq |
 | Definições exportadas em Markdown | [docs/definicoes-do-app.md](docs/definicoes-do-app.md) |
-| APK Android (v0.27) | [apk/Alfinete-prototipo.apk](apk/Alfinete-prototipo.apk) |
+| APK Android (v0.28) | [apk/Alfinete-prototipo.apk](apk/Alfinete-prototipo.apk) |
 
 ## Estrutura
 
