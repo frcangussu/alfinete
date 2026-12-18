@@ -37,6 +37,13 @@ O cadastro pede só nome e celular, para clientes e para costureiras. O celular 
 - Se a costureira cadastra um celular que já tem conta de cliente, o app só acrescenta a cliente à lista dela.
 - As medidas não fazem parte do cadastro: a costureira preenche depois, na ficha da cliente.
 
+
+### Endereço e localização da costureira
+
+- O cadastro inicial da costureira pede só nome e celular. Enquanto faltar o endereço do ateliê, a localização ou os dois, o ícone Perfil fica com uma bolinha laranja.
+- Ao abrir o Perfil, o app pede para completar o cadastro: rua e número, bairro, cidade e estado, e a localização do ateliê.
+- A localização vem do GPS do celular, com o botão "Usar minha localização atual". Ela é opcional, porque a costureira pode não estar no ateliê naquele momento. Dá para registrar depois.
+
 ## Funcionalidades definidas
 
 Cada funcionalidade abaixo foi decidida e já pode ser testada no protótipo.

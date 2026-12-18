@@ -24,6 +24,7 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.5 Figtree,syste
 main{flex:1;padding:16px 16px 28px}
 #tabs{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 #tabs[hidden]{display:none}
+#tabs .pend{position:absolute;top:7px;left:calc(50% + 7px);width:11px;height:11px;border-radius:50%;background:#E8892B;border:2px solid var(--card)}
 #tabs button{position:relative;border:0;background:none;color:var(--mute);font:600 12px Figtree,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;min-height:58px;cursor:pointer}
 #tabs button[aria-current=page]{color:var(--mt)}
 #tabs svg{width:24px;height:24px}
@@ -77,6 +78,7 @@ button.card.row{display:flex}
 .ready{background:var(--musgo);color:#EDE4D3;border:0}
 .st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--sal2);color:var(--mt)}
 .st.concluido{background:var(--line);color:var(--mute)}
+.pendc{border:1.5px solid #E8892B}.pdot{flex:none;width:12px;height:12px;border-radius:50%;background:#E8892B;margin-top:5px}
 .selo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .selo i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .selo.lg{font-size:16px;padding:7px 14px;gap:8px}.selo.lg i{width:10px;height:10px}
@@ -232,7 +234,7 @@ const GARM={vestido:'M24 6h12l1 9 9 39H14l9-39z',calca:'M17 6h26l3 48H35L30 24l-
 const COR={vestido:['#D7A39A','#f4e6e1'],calca:['#5a6f8f','#e3e8ef'],saia:['#b98a4e','#f2e9da'],camisa:['#f7f6f1','#d9e3ec'],blazer:['#3d3f44','#e9e7e2'],blusa:['#8FA58A','#e8ede3']};
 const ph=(peca,c,bg)=>{const k=KIND[peca]||'blusa';return {k,c:c||COR[k][0],bg:bg||COR[k][1]}};
 
-const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',ruler:'<rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.4 3.4-5 7-5s6.2 1.6 7 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.2 4 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',needle:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8L20 18M8.2 16.2L20 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5l2 2 3.5-3.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.2 8.8c.2 2.9 3 5.6 6 6l.9-1.6-2-1-1 .9c-1-.5-1.9-1.4-2.3-2.4l.9-1-1-2z" stroke-width="1.4"/>'};
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',ruler:'<rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.4 3.4-5 7-5s6.2 1.6 7 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.2 4 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',needle:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 7.8L20 18M8.2 16.2L20 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5l2 2 3.5-3.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.2 8.8c.2 2.9 3 5.6 6 6l.9-1.6-2-1-1 .9c-1-.5-1.9-1.4-2.3-2.4l.9-1-1-2z" stroke-width="1.4"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const STAR='M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z';
 const stars=n=>`<span class="stars" aria-label="${String(n).replace('.',',')} de 5 estrelas">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24"><path d="${STAR}" fill="${i<=Math.round(n)?'var(--rosa)':'var(--line)'}"/></svg>`).join('')}</span>`;
@@ -249,7 +251,7 @@ function seed(){
  return {visto:false,onb:false,me:{cli:'cl1',cos:'c1'},
  serv:[['Barra',25],['Barra italiana',30],['Ajuste de cintura',40],['Ajuste lateral',35],['Ajuste de mangas',50],['Troca de forro',90],['Troca de zíper',35],['Troca de botões',20],['Pences',30],['Encurtar alças',20],['Prova extra',80],['Peça sob medida',350]].map(([nome,v],i)=>({id:'s'+i,nome,v})),
  cost:[
-  {id:'c1',nome:'Cida Ferreira',bairro:'Vila Mariana',cidade:'São Paulo, SP',km:1.2,esp:['Ajustes e consertos','Vestidos de festa','Noivas'],wa:'5511955550101',min:20,bio:'Costuro há mais de 25 anos. Ajustes rápidos e vestidos de festa com prova marcada.',hor:'Seg a sex, 9h às 18h',av:av([['Roberto L.',5,'Barra da calça entregue no dia combinado.',-12],['Juliana S.',4,'Saia ficou ótima, só atrasou um dia.',-55],['Patrícia R.',5,'Fez meu vestido de madrinha, ficou lindo.',-90],['Ana Paula M.',5,'Muito caprichosa e atenciosa.',-130]]),plano:{status:'Ativo',prox:dia(28),desde:dia(-210)}},
+  {id:'c1',nome:'Cida Ferreira',rua:'Rua Domingos de Morais, 1200',bairro:'Vila Mariana',cidade:'São Paulo, SP',km:1.2,esp:['Ajustes e consertos','Vestidos de festa','Noivas'],wa:'5511955550101',min:20,bio:'Costuro há mais de 25 anos. Ajustes rápidos e vestidos de festa com prova marcada.',hor:'Seg a sex, 9h às 18h',av:av([['Roberto L.',5,'Barra da calça entregue no dia combinado.',-12],['Juliana S.',4,'Saia ficou ótima, só atrasou um dia.',-55],['Patrícia R.',5,'Fez meu vestido de madrinha, ficou lindo.',-90],['Ana Paula M.',5,'Muito caprichosa e atenciosa.',-130]]),plano:{status:'Ativo',prox:dia(28),desde:dia(-210)}},
   {id:'c2',nome:'Rosângela Alves',bairro:'Pinheiros',cidade:'São Paulo, SP',km:3.8,esp:['Roupas sob medida','Alfaiataria'],wa:'5511955550102',min:60,bio:'Ateliê de roupas sob medida e alfaiataria feminina.',hor:'Ter a sáb, 10h às 19h',av:av([['Juliana S.',4,'Blazer bem acabado.',-30],['Márcia T.',5,'Perfeita no corte.',-70],['Lia F.',4,'',-100]])},
   {id:'c3',nome:'Marta Oliveira',bairro:'Mooca',cidade:'São Paulo, SP',km:6.5,esp:['Ajustes e consertos','Uniformes','Infantil'],wa:'5511955550103',min:15,bio:'Consertos do dia a dia e uniformes escolares.',hor:'Seg a sáb, 8h às 17h',av:av([['Paulo C.',4,'Rápida e preço justo.',-20],['Sônia M.',3,'Bom serviço, demorou um pouco.',-80]])},
   {id:'c4',nome:'Neide Santos',bairro:'Copacabana',cidade:'Rio de Janeiro, RJ',esp:['Moda praia','Ajustes e consertos'],wa:'5521955550104',min:20,bio:'Biquínis e saídas de praia sob encomenda.',hor:'Seg a sex, 9h às 17h',av:av([['Carla B.',5,'Biquíni ficou perfeito.',-15],['Renata P.',5,'',-60]])},
@@ -298,6 +300,14 @@ const sacN=p=>`Sacola ${String(p.n).padStart(4,'0')}`;
 const minhasPecas=()=>{const k=cost(S.me.cos);return k.pecas||(k.pecas=[])};
 const pecasLista=()=>[...PECAS,...minhasPecas()];
 const resumo=p=>{const n=nserv(p);return `${[...new Set(p.it.map(i=>i.peca))].join(', ')} · ${n} ${n>1?'serviços':'serviço'}`};
+const endOk=k=>!!(k.rua&&k.bairro&&k.cidade),faltaEnd=k=>!endOk(k)||!k.geo;
+const geoTxt=g=>g?`<b>Localização registrada</b><br><span class="sm mute">${g.lat}, ${g.lng} · ${fd(g.em)}</span>`:'<span class="mute">Ainda não registrada</span>';
+function endSheet(){const k=cost(S.me.cos);U.geoTmp=k.geo||null;openSheet(`<h1>Endereço e localização</h1><p class="mute">Seu cadastro começou só com nome e celular. Informe onde fica o ateliê para as clientes encontrarem você.</p>
+<label class="f" for="e-rua">Rua e número</label><input id="e-rua" value="${esc(k.rua||'')}" placeholder="Rua das Flores, 120" autocomplete="street-address">
+<label class="f" for="e-bai">Bairro</label><input id="e-bai" value="${esc(k.bairro||'')}" placeholder="Centro">
+<label class="f" for="e-cid">Cidade e estado</label><input id="e-cid" value="${esc(k.cidade||'')}" placeholder="São Paulo, SP">
+<label class="f">Localização do ateliê <span class="mute" style="font-weight:500">(opcional)</span></label><div class="card" style="margin:0"><div id="geo-st">${geoTxt(U.geoTmp)}</div><button class="btn sec full" style="margin-top:10px" data-act="geoAtual">${ic('pin')}Usar minha localização atual</button><p class="sm mute" style="margin:8px 0 0">Use quando estiver no ateliê. Se ainda não estiver lá, deixe para depois.</p></div>
+<button class="btn full" style="margin-top:14px" data-act="salvaEnd">Salvar</button><button class="btn sec full" data-act="fechar">Agora não</button>`)}
 const loc=c=>[c.bairro,c.cidade].filter(x=>x&&x!=='—').join(', ')||'Local não informado';
 const fmtTel=v=>{const d=v.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11);if(d.length<3)return d;const a=d.slice(0,2),b=d.slice(2);return `(${a}) ${b.length>5?b.slice(0,b.length-4)+'-'+b.slice(-4):b}`};
 const normTel=v=>{const d=v.replace(/\D/g,'');const n=d.startsWith('55')&&d.length>=12?d.slice(2):d;return n.length>=10&&n.length<=11?'55'+n:''};
@@ -493,6 +503,8 @@ V['k-novo']=()=>{
 V['k-perfil']=()=>{
  const c=cost(S.me.cos),n=nota(c),pl=c.plano;
  return `<div class="row" style="margin:4px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(loc(c))}</div></div></div>
+ ${faltaEnd(c)?`<div class="card pendc"><div class="row" style="gap:10px;align-items:flex-start"><span class="pdot"></span><div class="sp"><b>Complete seu cadastro</b><p class="sm" style="margin:4px 0 10px">${!endOk(c)&&!c.geo?'Falta o endereço e a localização do ateliê.':!endOk(c)?'Falta o endereço do ateliê.':'Falta a localização do ateliê.'} Com eles, as clientes encontram você na busca por perto.</p><button class="btn sm" data-act="endForm">Completar agora</button></div></div></div>`:''}
+ <div class="card"><div class="li" style="align-items:center"><span class="mute">Endereço</span><span class="row" style="gap:8px;min-width:0"><b style="text-align:right">${endOk(c)?esc(c.rua+' · '+loc(c)):'<span class="mute">Não informado</span>'}</b><button class="btn sec sm" data-act="endForm">${endOk(c)?'Alterar':'Informar'}</button></span></div><div class="li" style="align-items:center;border:0"><span class="mute">Localização</span><span class="row" style="gap:8px"><b>${c.geo?`Registrada em ${fd(c.geo.em)}`:'<span class="mute">Não registrada</span>'}</b><button class="btn sec sm" data-act="endForm">${c.geo?'Atualizar':'Registrar'}</button></span></div></div>
  <div class="card"><div class="row" style="flex-wrap:wrap;row-gap:10px"><div class="big">${nf(n)}</div><div class="sp" style="min-width:120px">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div><button class="btn sec" style="flex:none;padding:0 12px" data-go="c-cost" data-p="${c.id}">Ver como cliente</button></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div>
  <div class="card"><div class="li" style="align-items:center"><span class="mute">Celular</span><span class="row" style="gap:8px"><b>${fmtWa(c.wa)}</b><button class="btn sec sm" data-act="trocaTel">Alterar</button></span></div><p class="sm mute" style="margin:6px 0 0">Para trocar o celular é preciso confirmar o novo número com um código.</p></div>
  <button class="card row" data-go="k-servicos"><div class="sp"><b>Serviços e preços padrão</b><div class="sm mute">${S.serv.length} serviços cadastrados</div></div><span class="chev">${ic('next')}</span></button>
@@ -538,7 +550,7 @@ function toast(m){tEl.textContent=m;tEl.classList.add('on');clearTimeout(tt);tt=
 function render(top=true){
  try{app.innerHTML=V[U.view](U.p)}catch(e){console.error(e);U.view=U.tab=ROOT[U.perfil];U.p=null;app.innerHTML=V[U.view]()}
  const un=unread().length;tabs.hidden=/^[al]-/.test(U.view);
- tabs.innerHTML=TABS[U.perfil].map(([v,l,i])=>`<button data-tab="${v}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}${l}${v==='c-home'&&un?`<span class="badge">${un}</span>`:''}</button>`).join('');
+ tabs.innerHTML=TABS[U.perfil].map(([v,l,i])=>`<button data-tab="${v}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}${l}${v==='c-home'&&un?`<span class="badge">${un}</span>`:''}${v==='k-perfil'&&faltaEnd(cost(S.me.cos))?'<span class="pend" aria-label="Cadastro incompleto"></span>':''}</button>`).join('');
  document.getElementById('b-cli').setAttribute('aria-pressed',U.perfil==='cliente');
  document.getElementById('b-cos').setAttribute('aria-pressed',U.perfil==='costureira');
  if(top)window.scrollTo(0,0);
@@ -666,6 +678,11 @@ const A={
  foto(t){U.ft={k:'d',i:+t.dataset.i};file.click()},
  fotoPed(t){U.ft={k:'p',p:t.dataset.p,i:+t.dataset.i};file.click()},
  fotoCli(){U.ft={k:'c'};file.click()},
+ endForm(){endSheet()},
+ geoAtual(){const g=U.geoTmp;if(!navigator.geolocation){toast('Este aparelho não informa a localização');return}const b=document.getElementById('geo-st');if(b)b.textContent='Buscando a localização…';
+  navigator.geolocation.getCurrentPosition(pos=>{U.geoTmp={lat:+pos.coords.latitude.toFixed(5),lng:+pos.coords.longitude.toFixed(5),em:dia(0)};const e=document.getElementById('geo-st');if(e)e.innerHTML=geoTxt(U.geoTmp);toast('Localização capturada')},
+   ()=>{const e=document.getElementById('geo-st');if(e)e.innerHTML=geoTxt(U.geoTmp);toast('Não consegui pegar a localização. Você pode registrar depois, no ateliê.')},{enableHighAccuracy:true,timeout:10000})},
+ salvaEnd(){const k=cost(S.me.cos),v=id=>document.getElementById(id).value.trim();k.rua=v('e-rua');k.bairro=v('e-bai');k.cidade=v('e-cid');if(U.geoTmp)k.geo=U.geoTmp;save();sheet.hidden=true;render(false);toast(faltaEnd(k)?(endOk(k)?'Endereço salvo. A localização fica para depois.':'Dados salvos. Ainda falta parte do endereço.'):'Cadastro completo')},
  semFotoCli(){delete cli(S.me.cli).foto;save();render(false);toast('Foto removida')},
  salvarPed(){salvarDraft();render();toast('Orçamento salvo e entrega agendada')},
  plano(){toast('No protótipo nada é cobrado.')}
@@ -690,7 +707,7 @@ document.addEventListener('click',e=>{
  const av=e.target.closest('[data-avisa]');if(av){const p=ped(av.dataset.avisa);p.avisoWa=dia(0);save();setTimeout(()=>{if(!sheet.hidden)sheet.hidden=true;render(false);toast('Aviso de sacola pronta enviado')},150);return}
  const snd=e.target.closest('[data-send]');if(snd){salvarDraft(1);setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
  const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
- if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();return}
+ if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();if(t.dataset.tab==='k-perfil'&&faltaEnd(cost(S.me.cos)))endSheet();return}
  if(t.dataset.go){U.hist.push([U.view,U.p]);U.view=t.dataset.go;U.p=t.dataset.p||null;render();return}
  const f=A[t.dataset.act];if(f){e.preventDefault();f(t)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg&&C[t.dataset.chg])C[t.dataset.chg](t);if(t.dataset.f)draftSet(t,true);
