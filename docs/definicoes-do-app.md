@@ -85,7 +85,7 @@ Cada orçamento é ligado a uma sacola: o pacote de peças que a cliente entrega
 O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, antes do envio à cliente.
 
 1. **Cliente:** a costureira escolhe uma cliente cadastrada ou cadastra uma nova.
-2. **Peças e serviços:** cada peça (vestido, calça, saia etc.) pode ter um ou mais serviços, por exemplo barra, troca de forro e ajuste de cintura. Cada peça pode ter uma foto. Se o tipo não está na lista, a costureira escolhe "Outros" e digita.
+2. **Peças e serviços:** cada peça (vestido, calça, saia etc.) pode ter um ou mais serviços, por exemplo barra, troca de forro e ajuste de cintura. Cada peça pode ter uma foto. Se o tipo não está na lista, a costureira escolhe "Outros" e digita. Ao adicionar a próxima peça, a anterior vira um resumo em texto, com um ícone de lápis (reabre os campos para alterar) e um de lixeira (exclui a peça).
 3. **Data de entrega:** o app sugere uma data e a costureira pode trocar por outra.
 4. **Revisar e enviar:** o app mostra o texto que a cliente vai receber, com o link de acompanhamento da sacola, e a costureira envia pelo WhatsApp. Também dá para salvar sem enviar.
 
