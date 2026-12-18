@@ -35,6 +35,7 @@ O cadastro pede só nome e celular, para clientes e para costureiras. O celular 
 - Toda troca de celular exige o código de novo.
 - A costureira só troca o celular de uma cliente que ainda não usa o app. Depois que a cliente liga o cadastro, só ela troca o próprio celular.
 - Se a costureira cadastra um celular que já tem conta de cliente, o app só acrescenta a cliente à lista dela.
+- Ao terminar o cadastro de uma cliente nova, o app oferece enviar um convite pelo WhatsApp pedindo que ela instale o Alfinete para acompanhar o serviço, com a mensagem pronta e o link da loja. A ficha da cliente mostra se o convite foi enviado e permite reenviar.
 - As medidas não fazem parte do cadastro: a costureira preenche depois, na ficha da cliente.
 
 

@@ -328,6 +328,9 @@ if(location.hash==='#costureira'){U.perfil='costureira';U.tab=U.view='k-agenda'}
 const avCli=(c,cls='')=>c.foto?`<div class="av ${cls}" style="overflow:hidden;background:none"><img src="${esc(c.foto)}" alt="Foto de ${esc(c.nome)}" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="av ${cls}">${ini(c.nome)}</div>`;
 const photo=(f,cls='')=>typeof f==='string'?`<div class="ph ${cls}"><img src="${esc(f)}" alt="Foto da peça"></div>`:`<div class="ph ${cls}" style="background:${f.bg}"><svg viewBox="0 0 60 60" width="72%" height="72%" aria-hidden="true"><path d="${GARM[f.k]||GARM.blusa}" fill="${f.c}" stroke="rgba(0,0,0,.3)" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
 const backBtn=()=>`<button class="back" data-act="back">${ic('back')}Voltar</button>`;
+const LINK_APP=DL.replace('#sacola-','#instalar');
+const msgConvite=c=>{const k=cost(S.me.cos);return `Olá ${first(c.nome)}! Aqui é a ${first(k.nome)}, sua costureira. Cadastrei você no Alfinete, o app onde você acompanha seus serviços de costura: orçamento, prazo de entrega e aviso quando as peças ficarem prontas.\n\nInstale o app e entre com este celular: ${LINK_APP}`};
+const conviteWa=c=>`<div class="bubble" style="margin:10px 0;text-align:left">${esc(msgConvite(c))}</div><a class="btn wa full" href="${waLink(c.wa,msgConvite(c))}" target="_blank" rel="noopener" data-convite="${c.id}">${ic('wa')}Enviar convite pelo WhatsApp</a>`;
 const usaApp=c=>c.origem==='cliente'||!!c.ativo;
 const msgPronta=p=>{const c=cli(p.cl);const um=p.it.length===1;return `Olá ${first(c.nome)}, ${um?'sua peça ficou pronta e já está disponível':'suas peças ficaram prontas e já estão disponíveis'} para retirada.\n\nInstale o APP para confirmar a retirada: ${DL}${p.code}`};
 const avisoWa=p=>`<div class="bubble" style="margin:10px 0;text-align:left">${esc(msgPronta(p))}</div><a class="btn wa full" href="${waLink(cli(p.cl).wa,msgPronta(p))}" target="_blank" rel="noopener" data-avisa="${p.id}">${ic('wa')}Avisar pelo WhatsApp</a>`;
@@ -448,6 +451,7 @@ V['k-cliente']=id=>{
  const c=cli(id),ps=S.ped.filter(p=>p.cl===id&&p.co===S.me.cos).sort(byEnt).reverse();
  return `${backBtn()}<div class="row" style="margin:6px 0 12px">${avCli(c,'lg')}<div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(loc(c))}</div></div></div>
  ${waBtn(c.wa,`Olá, ${first(c.nome)}! Aqui é a ${first(cost(S.me.cos).nome)}, costureira.`)}
+ ${usaApp(c)?'':`<div class="card" style="margin-top:12px"><div class="row" style="gap:10px"><div class="sp"><b>${esc(first(c.nome))} ainda não usa o app</b><div class="sm mute">${c.convite?`Convite enviado em ${fd(c.convite)}.`:'Convite para instalar ainda não enviado.'}</div></div><button class="btn sec sm" style="flex:none" data-act="convite" data-p="${c.id}">${c.convite?'Reenviar':'Enviar convite'}</button></div></div>`}
  <div class="card" style="margin-top:12px"><div class="li" style="align-items:center"><span class="mute">Celular</span><span class="row" style="gap:8px"><b>${fmtWa(c.wa)}</b>${c.origem==="costureira"&&!c.ativo?`<button class="btn sec sm" data-act="telCli" data-p="${c.id}">Alterar</button>`:""}</span></div>${c.origem==="costureira"&&!c.ativo?"":`<p class="sm mute" style="margin:4px 0">Ela usa o app: só ela pode trocar o celular, confirmando com um código.</p>`}<div class="li"><span class="mute">Cadastro</span><b>${c.origem==='cliente'?'Feito pela cliente':c.ativo?'Feito por você, já usa o app':'Feito por você'}</b></div><div class="li" style="border:0;display:block"><span class="mute">Observações</span><p>${esc(c.obs)||'—'}</p></div></div>
  ${c.ok?'':`<div class="card"><b>Ainda não usa o app</b><p class="sm mute">Quando ${esc(first(c.nome))} instalar o Alfinete com o celular ${fmtWa(c.wa)}, o app encontra este cadastro e pede a confirmação por código. Aí ela passa a ver sacolas e medidas.</p></div>`}
  ${c.alerta?`<div class="card alert"><b>Em ${fd(c.alerta.em)} a cliente avisou que as medidas mudaram</b><p class="sm">${alertTxt(c.alerta)}</p><p class="sm">Confira no próximo atendimento.</p><button class="btn full" data-act="conferido" data-p="${c.id}">Medidas conferidas</button></div>`:''}
@@ -536,7 +540,7 @@ V['a-cod']=()=>`${backBtn()}<h1>Digite o código</h1><p class="mute">Enviamos um
  <div class="card alert" style="margin-top:14px"><b>Protótipo</b><p class="sm">Nenhum SMS é enviado. Use o código 123456.</p></div>`;
 V['l-loja']=code=>{const p=S.ped.find(x=>x.code===code),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),k=p&&cost(p.co);const bt=[['android','Baixar na Google Play','Android'],['ios','Baixar na App Store','iPhone']];if(ios)bt.reverse();
  return `${U.hist.length?backBtn():''}<div style="text-align:center;padding:24px 0 6px"><svg width="84" height="84" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#4E6650"/><path d="M50 46L23 73" stroke="#EDE4D3" stroke-width="5" stroke-linecap="round"/><circle cx="57" cy="39" r="17" fill="#D7A39A"/><circle cx="51" cy="33" r="5" fill="#f3ddd7"/></svg>
- <h1 style="margin:14px 0 8px">${k?`${esc(first(k.nome))} enviou o orçamento da sua sacola`:'Você recebeu uma sacola no Alfinete'}</h1><p class="mute">Para acompanhar cada peça até a entrega, instale o app Alfinete. Ele é grátis para clientes.</p></div>
+ <h1 style="margin:14px 0 8px">${code==='convite'?'Sua costureira cadastrou você no Alfinete':k?`${esc(first(k.nome))} enviou o orçamento da sua sacola`:'Você recebeu uma sacola no Alfinete'}</h1><p class="mute">Para acompanhar cada peça até a entrega, instale o app Alfinete. Ele é grátis para clientes.</p></div>
  ${bt.map(([v,l,sis],i)=>`<button class="btn ${i?'sec':''} full" data-act="loja" data-v="${v}">${l}<span class="sm" style="font-weight:600;opacity:.8">· ${sis}</span></button>`).join('')}
  <div class="card" style="margin-top:14px"><b>Depois de instalar</b><p class="sm">Entre com o seu celular e confirme o código por SMS. A sacola aparece sozinha, porque a costureira já cadastrou você.</p></div>
  <p class="note">Protótipo: esta página mostra o que acontece quando a pessoa toca no link sem ter o app. O app real detecta o celular e já mostra o botão da loja certa${ios?' (aqui: iPhone)':''}.</p>
@@ -591,7 +595,7 @@ function validaPecas(d){for(const it of d.it){const e=validaPeca(it);if(e){it.ed
 const fecharPecas=d=>{for(const it of d.it){if(it.ed){const e=validaPeca(it);if(e)return e}}d.it.forEach(it=>{it.ed=false;it.servs=it.servs.filter(s=>s.nome.trim()&&+s.v>0)});return ''};
 function salvarDraft(env){const d=U.draft;d.it.forEach(i=>{i.peca=i.peca.trim();if(i.outro&&!pecasLista().some(x=>x.toLowerCase()===i.peca.toLowerCase()))minhasPecas().push(i.peca)});const p={id:'p'+Date.now(),n:Math.max(10,...S.ped.map(x=>x.n||0))+1,code:d.code,env:env?dia(0):null,criado:dia(0),cl:d.cli,co:S.me.cos,ent:d.ent,st:'costura',it:d.it.map(i=>({peca:i.peca,f:i.f||ph(i.peca),done:false,servs:i.servs.filter(s=>s.nome.trim()&&+s.v>0).map(s=>({nome:s.nome.trim(),v:+s.v}))}))};S.ped.push(p);U.draft=null;save();U.hist=[];U.tab='k-agenda';U.view='k-pedido';U.p=p.id;return p}
 function abrirSacola(p){push.hidden=true;closeSheet();S.me.cli=p.cl;S.onb=true;S.visto=true;save();U.perfil='cliente';U.hist=[];U.tab='c-home';U.view='c-pedido';U.p=p.id;render();toast(`Abrindo a ${sacN(p).toLowerCase()} como ${first(cli(p.cl).nome)}`)}
-function abrirLink(){const m=location.hash.match(/^#sacola-([A-Za-z0-9]+)$/);if(!m)return false;const code=m[1].toUpperCase(),p=S.ped.find(x=>x.code===code);if(p)abrirSacola(p);else{U.hist=[];U.view='l-loja';U.p=code;render()}return true}
+function abrirLink(){if(location.hash==='#instalar'){U.hist=[];U.view='l-loja';U.p='convite';render();return true}const m=location.hash.match(/^#sacola-([A-Za-z0-9]+)$/);if(!m)return false;const code=m[1].toUpperCase(),p=S.ped.find(x=>x.code===code);if(p)abrirSacola(p);else{U.hist=[];U.view='l-loja';U.p=code;render()}return true}
 function irCli(c){if(U.draft&&U.draft.step===1){U.draft.cli=c.id;U.draft.step=2;U.hist=[];U.view=U.tab='k-novo';render();return}U.hist=[];U.tab='k-clientes';U.view='k-cliente';U.p=c.id;render()}
 function codCli(id){const c=cli(id);openSheet(`<h1>Confirmar celular</h1><p>Enviamos um código por SMS para ${esc(first(c.nome))}, no número ${fmtWa(c.wa)}. Peça o código a ela e digite aqui.</p><input id="pc-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:10px;text-align:center"><p class="note">Protótipo: o código é 123456.</p><button class="btn full" data-act="pcOk" data-p="${id}">Confirmar</button><button class="btn sec full" data-act="pcDepois">Confirmar depois</button>`)}
 function entrar(){const a=U.auth;let msg;
@@ -632,7 +636,7 @@ const A={
  salvarCli(){const nome=document.getElementById('nc-nome').value.trim(),wa=normTel(document.getElementById('nc-wa').value);if(!nome){toast('Preencha o nome');return}if(!wa){toast('Preencha o celular com DDD');return}
   let c=S.cli.find(x=>x.wa===wa);
   if(c){if(!c.cos.includes(S.me.cos))c.cos.push(S.me.cos);save();toast(`${first(c.nome)} já usa o Alfinete e entrou na sua lista`);irCli(c);return}
-  c={id:'cl'+Date.now(),nome,wa,bairro:'',cidade:'',obs:'',cos:[S.me.cos],med:{},medEm:null,perguntaEm:dia(0),alerta:null,ok:false,origem:'costureira'};S.cli.push(c);save();irCli(c);toast('Cliente cadastrada')},
+  c={id:'cl'+Date.now(),nome,wa,bairro:'',cidade:'',obs:'',cos:[S.me.cos],med:{},medEm:null,perguntaEm:dia(0),alerta:null,ok:false,origem:'costureira'};S.cli.push(c);save();irCli(c);openSheet(`<div class="okc">${ic('check')}</div><h1>Cliente cadastrada!</h1><p>Envie uma mensagem para ${esc(first(c.nome))} instalar o Alfinete e acompanhar o serviço.</p>${conviteWa(c)}<button class="btn sec full" data-act="fechar">Agora não</button>`,1)},
  pcEnviar(t){codCli(t.dataset.p);toast('Código enviado de novo')},
  pcOk(t){const v=document.getElementById('pc-cod').value.trim();if(v!==CODIGO){toast('Código incorreto. No protótipo, use 123456.');return}cli(t.dataset.p).ok=true;save();closeSheet();render(false);toast('Celular confirmado')},
  pcDepois(){closeSheet();toast('Você pode confirmar depois na ficha da cliente')},
@@ -677,6 +681,7 @@ const A={
  fotoPed(t){U.ft={k:'p',p:t.dataset.p,i:+t.dataset.i};file.click()},
  fotoCli(){U.ft={k:'c'};file.click()},
  endForm(){endSheet()},
+ convite(t){const c=cli(t.dataset.p);openSheet(`<h1>Convite para o app</h1><p class="mute">Peça para ${esc(first(c.nome))} instalar o Alfinete e acompanhar o serviço.</p>${conviteWa(c)}<button class="btn sec full" data-act="fechar">Agora não</button>`)},
  geoAtual(){const g=U.geoTmp;if(!navigator.geolocation){toast('Este aparelho não informa a localização');return}const b=document.getElementById('geo-st');if(b)b.textContent='Buscando a localização…';
   navigator.geolocation.getCurrentPosition(pos=>{U.geoTmp={lat:+pos.coords.latitude.toFixed(5),lng:+pos.coords.longitude.toFixed(5),em:dia(0)};const e=document.getElementById('geo-st');if(e)e.innerHTML=geoTxt(U.geoTmp);toast('Localização capturada')},
    ()=>{const e=document.getElementById('geo-st');if(e)e.innerHTML=geoTxt(U.geoTmp);toast('Não consegui pegar a localização. Você pode registrar depois, no ateliê.')},{enableHighAccuracy:true,timeout:10000})},
@@ -702,6 +707,7 @@ function draftSet(t,chg){const d=U.draft;if(!d)return;const f=t.dataset.f;
 }
 
 document.addEventListener('click',e=>{
+ const cv=e.target.closest('[data-convite]');if(cv){const c=cli(cv.dataset.convite);c.convite=dia(0);save();setTimeout(()=>{sheet.hidden=true;render(false);toast('Convite enviado')},150);return}
  const av=e.target.closest('[data-avisa]');if(av){const p=ped(av.dataset.avisa);p.avisoWa=dia(0);save();setTimeout(()=>{if(!sheet.hidden)sheet.hidden=true;render(false);toast('Aviso de sacola pronta enviado')},150);return}
  const snd=e.target.closest('[data-send]');if(snd){salvarDraft(1);setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
  const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
