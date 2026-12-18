@@ -87,10 +87,10 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--m
 .med input{text-align:right}
 .li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 button.li{width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.week{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding:0 0 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.week{display:flex;gap:5px;overflow-x:auto;margin:0 0 14px;padding:0 0 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .chips::after{content:"";flex:0 0 10px}
-.day{flex:none;scroll-snap-align:start;width:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 0;text-align:center;font:600 13px Figtree,sans-serif;cursor:pointer}
-.day b{display:block;font-size:21px;line-height:1.2}
+.day{flex:none;scroll-snap-align:start;width:calc((100% - 30px) / 7);min-width:34px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 0;text-align:center;font:600 12px Figtree,sans-serif;cursor:pointer}
+.day b{display:block;font-size:19px;line-height:1.2}
 .day:disabled{opacity:.45;cursor:default;background:transparent;border-style:dashed}
 .dots{display:flex;justify-content:center;gap:3px;height:7px;margin-top:3px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--rosa)}
