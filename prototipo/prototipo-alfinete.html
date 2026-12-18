@@ -16,7 +16,7 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.5 Figtree,syste
 .phone{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column}
 @media(min-width:480px){.phone{box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.18)}}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--musgo);color:#EDE4D3}
-.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;flex:1}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:21px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
 .seg{display:flex;background:rgba(0,0,0,.2);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:#EDE4D3;font:600 14px Figtree,sans-serif;padding:0 12px;border-radius:999px;min-height:38px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#EDE4D3;color:#2E3330}
@@ -28,7 +28,7 @@ main{flex:1;padding:16px 16px 28px}
 #tabs button[aria-current=page]{color:var(--mt)}
 #tabs svg{width:24px;height:24px}
 #tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--rosa);color:#2E3330;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:17px}
-h1{font-size:30px;line-height:1.08;margin:4px 0 14px;font-weight:800;letter-spacing:-.015em}
+h1{font-size:clamp(25px,8vw,30px);overflow-wrap:anywhere;line-height:1.08;margin:4px 0 14px;font-weight:800;letter-spacing:-.015em}
 h2{font-size:18px;margin:24px 0 10px;font-weight:700}
 p{margin:6px 0}
 .hero{background:var(--musgo);color:#EDE4D3;margin:-16px -16px 16px;padding:18px 16px 0}
@@ -148,12 +148,14 @@ button.li{width:100%;background:none;border-left:0;border-right:0;border-top:0;f
 .nav2 div{text-align:center}
 .nav2 b{display:block;font-size:19px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:374px){.top{padding:10px 12px;gap:6px}.brand .bt{display:none}.sv input{font-size:14px;padding-left:10px;padding-right:8px}.seg button{padding:0 10px;font-size:13px}.stats3 .sm{font-size:12px}}
+@media (max-width:340px){.seg button{padding:0 8px}.top .ic{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <div class="phone">
  <header class="top">
-  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 11.5L3 21" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="6" fill="#D7A39A"/><circle cx="13" cy="7" r="1.8" fill="#f3ddd7"/></svg>Alfinete</div>
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 11.5L3 21" stroke="#EDE4D3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="9" r="6" fill="#D7A39A"/><circle cx="13" cy="7" r="1.8" fill="#f3ddd7"/></svg><span class="bt">Alfinete</span></div>
   <div class="seg" aria-label="Testar como"><button id="b-cli" data-act="perfil" data-v="cliente">Cliente</button><button id="b-cos" data-act="perfil" data-v="costureira">Costureira</button></div>
   <button class="ic" id="b-info" data-act="sobre" aria-label="Sobre o protótipo">?</button>
  </header>
@@ -430,7 +432,7 @@ V['k-novocli']=()=>`${backBtn()}<h1>Nova cliente</h1><p class="mute">Só nome e 
  <label class="f" for="nc-wa">Celular com DDD</label><input id="nc-wa" type="tel" inputmode="tel" data-tel="1" placeholder="(11) 91234-5678">
  <button class="btn full" style="margin-top:16px" data-act="salvarCli">Cadastrar cliente</button>`;
 V['k-servicos']=()=>`${U.hist.length?backBtn():''}<h1>Serviços e preços</h1><p class="mute">Valores padrão que aparecem no orçamento quando você escolhe o serviço. No orçamento dá para mudar o valor.</p>
- <div class="card">${S.serv.map(s=>`<div class="sv" style="grid-template-columns:minmax(0,1fr) 100px 40px"><input id="sn-${s.id}" value="${esc(s.nome)}" aria-label="Nome do serviço" data-sc="nome" data-id="${s.id}"><input id="sv-${s.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${s.v}" aria-label="Valor padrão em reais" data-sc="v" data-id="${s.id}"><button class="x" data-act="rmServ" data-id="${s.id}" aria-label="Remover ${esc(s.nome)}">×</button></div>`).join('')}</div>
+ <div class="card">${S.serv.map(s=>`<div class="sv" style="grid-template-columns:minmax(0,1fr) 76px 32px"><input id="sn-${s.id}" value="${esc(s.nome)}" aria-label="Nome do serviço" data-sc="nome" data-id="${s.id}"><input id="sv-${s.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${s.v}" aria-label="Valor padrão em reais" data-sc="v" data-id="${s.id}"><button class="x" data-act="rmServ" data-id="${s.id}" aria-label="Remover ${esc(s.nome)}">×</button></div>`).join('')}</div>
  <button class="btn sec full" data-act="addServ">${ic('plus')}Novo serviço</button><p class="note">As alterações são salvas na hora.</p>`;
 V['k-novo']=()=>{
  const d=U.draft||(U.draft=newDraft());
@@ -469,7 +471,7 @@ V['k-novo']=()=>{
 V['k-perfil']=()=>{
  const c=cost(S.me.cos),n=nota(c),pl=c.plano;
  return `<div class="row" style="margin:4px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(loc(c))}</div></div></div>
- <div class="card"><div class="row"><div class="big">${nf(n)}</div><div class="sp">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div><button class="btn sec" data-go="c-cost" data-p="${c.id}">Ver como cliente</button></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div>
+ <div class="card"><div class="row" style="flex-wrap:wrap;row-gap:10px"><div class="big">${nf(n)}</div><div class="sp" style="min-width:120px">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div><button class="btn sec" style="flex:none;padding:0 12px" data-go="c-cost" data-p="${c.id}">Ver como cliente</button></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div>
  <div class="card"><div class="li" style="align-items:center"><span class="mute">Celular</span><span class="row" style="gap:8px"><b>${fmtWa(c.wa)}</b><button class="btn sec sm" data-act="trocaTel">Alterar</button></span></div><p class="sm mute" style="margin:6px 0 0">Para trocar o celular é preciso confirmar o novo número com um código.</p></div>
  <button class="card row" data-go="k-servicos"><div class="sp"><b>Serviços e preços padrão</b><div class="sm mute">${S.serv.length} serviços cadastrados</div></div><span class="chev">${ic('next')}</span></button>
  <div class="card plan"><div class="row"><b class="sp" style="font-size:20px">Alfinete Profissional</b><span class="sup">Suposição</span></div><div class="big" style="margin-top:6px">R$ 29,90<span style="font-size:16px;font-weight:600"> por mês</span></div><p>${pl.status} desde ${fdl(pl.desde)} · próxima cobrança em ${fdl(pl.prox)}</p><ul><li>Clientes e fichas de medidas ilimitadas</li><li>Agenda de entregas e orçamentos com fotos</li><li>Perfil na busca com avaliações</li><li>30 dias grátis para começar</li></ul><button class="btn" style="background:#EDE4D3;color:#2E3330" data-act="plano">Gerenciar assinatura</button></div>
