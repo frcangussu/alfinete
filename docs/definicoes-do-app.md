@@ -115,7 +115,7 @@ O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, 
 
 ### Agenda do dia
 
-A costureira tem uma tela com as entregas do dia. Ela mostra quantas entregas há, quantas peças estão prontas e o valor a receber. Cada entrega tem atalho para o WhatsApp da cliente e para marcar como entregue. Dá para passar de um dia útil para outro, e os pedidos atrasados aparecem logo abaixo.
+A costureira tem uma tela com as entregas do dia. Ela mostra quantas entregas há, quantas peças estão prontas e o valor a receber. Cada entrega tem atalho para o WhatsApp da cliente e para marcar como entregue. Dá para passar de um dia útil para outro. No dia de hoje, a lista vem por urgência: primeiro as atrasadas, depois as de entrega hoje e por fim as prontas. Nos outros dias, as atrasadas aparecem logo abaixo.
 
 ## O que fica fora
 

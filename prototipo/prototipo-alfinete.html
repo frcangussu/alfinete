@@ -399,7 +399,9 @@ V['k-agenda']=()=>{
  const al=meusCli().filter(c=>c.alerta);
  const atr=ps.filter(p=>diff(p.ent)<0);
  const d=U.dia||hojeUtil();
- const doDia=ps.filter(p=>p.ent===d).sort((a,b)=>STI[b.st]-STI[a.st]);
+ const doDia=ps.filter(p=>p.ent===d);
+ const RK={verm:0,amar:1,azul:2,verde:3},urg=(a,b)=>RK[etapa(a)[0]]-RK[etapa(b)[0]]||byEnt(a,b);
+ const ehHoje=d===hojeUtil(),lista=(ehHoje?[...atr,...doDia]:doDia).sort(urg);
  const days=[...Array(14)].map((_,i)=>dia(i));
  const lbl=diff(d)===0?'Hoje':diff(d)===1?'Amanhã':DWL[pd(d).getDay()];
  const pcs=doDia.reduce((s,p)=>s+p.it.length,0),pok=doDia.reduce((s,p)=>s+p.it.filter(i=>i.done).length,0);
@@ -411,8 +413,8 @@ V['k-agenda']=()=>{
  <div class="week">${days.map(x=>{const n=carga(x),o=pd(x),u=util(x);return `<button class="day" data-act="dia" data-v="${x}" aria-pressed="${d===x}" ${u?'':'disabled'} title="${u?'':esc(feriado(x)||'Fim de semana')}"><span>${diff(x)===0?'hoje':DW[o.getDay()]}</span><b>${o.getDate()}</b><span class="dots">${u?'<i></i>'.repeat(Math.min(n,3)):`<span style="font-size:10px">${feriado(x)?'feriado':''}</span>`}</span></button>`}).join('')}</div>
  ${dia(0)!==d&&diff(d)>0&&!util(dia(0))&&d===hojeUtil()?`<p class="sm mute">Hoje não é dia útil. Mostrando o próximo dia de entregas.</p>`:''}
  <div class="kpis"><div><b>${doDia.length}</b>${doDia.length===1?'entrega':'entregas'}</div><div><b>${pok}/${pcs}</b>peças prontas</div><div><b>${brl(doDia.reduce((s,p)=>s+total(p),0)).replace(',00','')}</b>a receber</div></div>
- ${doDia.map(card).join('')||'<div class="card"><p class="mute" style="margin:0">Nenhuma entrega marcada para este dia.</p></div>'}
- ${atr.length?`<h2>Atrasados <span class="sm mute">(${atr.length})</span></h2>${atr.map(card).join('')}`:''}
+ ${lista.map(card).join('')||'<div class="card"><p class="mute" style="margin:0">Nenhuma entrega marcada para este dia.</p></div>'}
+ ${atr.length&&!ehHoje?`<h2>Atrasados <span class="sm mute">(${atr.length})</span></h2>${atr.map(card).join('')}`:''}
  ${al.length?`<div class="card alert" style="margin-top:14px"><b>${al.length===1?'1 cliente avisou':`${al.length} clientes avisaram`} que as medidas mudaram</b><p class="sm">Confira no próximo atendimento.</p>${al.map(c=>`<button class="li" data-go="k-cliente" data-p="${c.id}"><span><b>${esc(c.nome)}</b><br><span class="sm">${alertTxt(c.alerta)}</span></span><span class="sm">${fd(c.alerta.em)}</span></button>`).join('')}</div>`:''}
  <div class="g2" style="margin-top:12px"><button class="btn sec" data-act="todas">Próximas entregas</button><button class="btn" data-act="novoOrc">${ic('plus')}Orçamento</button></div>`;
 };
