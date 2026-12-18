@@ -111,7 +111,7 @@ O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, 
   - Cliente com o app confirmado: recebe uma notificação automática no celular e, ao abrir o app, vê uma mensagem central em destaque.
   - Cliente sem o app (cadastrada pela costureira e ainda sem confirmar o celular): não recebe notificação. O app mostra à costureira a opção de avisar pelo WhatsApp, com a mensagem pronta e o link da sacola. A opção fica também na tela da sacola, que registra a data do aviso.
 - Depois da entrega, a costureira marca o pedido como entregue e a cliente pode avaliar.
-- Na tela da sacola, o andamento aparece como um selo com a etapa atual: vermelho para atrasada, amarelo para entrega hoje, azul para em costura antes do dia da entrega e verde para pronta ou entregue. O mesmo selo aparece nas listas de sacolas.
+- Na tela da sacola, o título da lista de peças mostra a etapa atual, com um ícone na cor da etapa: vermelho para atrasada, amarelo para entrega hoje, azul para em costura antes do dia da entrega e verde para pronta ou entregue. O mesmo selo aparece nas listas de sacolas.
 
 ### Agenda do dia
 
