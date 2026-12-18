@@ -168,7 +168,11 @@ button.li{width:100%;background:none;border-left:0;border-right:0;border-top:0;f
 .nav2 .btn{padding:0}
 .nav2 div{text-align:center}
 .nav2 b{display:block;font-size:19px}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@keyframes slfwd{from{transform:translateX(100%);opacity:.6}to{transform:none;opacity:1}}
+@keyframes slback{from{transform:translateX(-35%);opacity:.4}to{transform:none;opacity:1}}
+#app.sl-fwd{animation:slfwd .28s cubic-bezier(.2,.7,.2,1)}#app.sl-back{animation:slback .24s cubic-bezier(.2,.7,.2,1)}
+.phone{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}#app.sl-fwd,#app.sl-back{animation:none}}
 @media (max-width:374px){.top{padding:10px 12px;gap:6px}.brand .bt{display:none}.sv input{font-size:14px;padding-left:10px;padding-right:8px}.seg button{padding:0 10px;font-size:13px}.stats3 .sm{font-size:12px}}
 @media (max-width:340px){.seg button{padding:0 8px}.top .ic{width:34px;height:34px}}
 </style>
@@ -507,19 +511,23 @@ V['k-novo']=()=>{
   <button class="back" data-act="wzBack">${ic('back')}Voltar e ajustar</button>
   <p class="note">O orçamento não precisa de aprovação da cliente: ao salvar, a sacola entra na agenda.</p>`;
 };
+const pfSec=c=>{const n=nota(c),pl=c.plano;return {
+ end:['Endereço e localização',`<div class="card" style="padding-top:4px;padding-bottom:4px"><div class="lv"><div class="sp"><span class="lb">Endereço do ateliê</span><span class="vl">${endOk(c)?`${esc(c.rua)}<br><span style="font-weight:500">${esc(loc(c))}</span>`:'<span class="mute" style="font-weight:500">Não informado</span>'}</span></div><button class="btn sec sm" data-act="endForm">${endOk(c)?'Alterar':'Informar'}</button></div><div class="lv"><div class="sp"><span class="lb">Localização</span><span class="vl">${c.geo?`Registrada em ${fd(c.geo.em)}`:'<span class="mute" style="font-weight:500">Não registrada</span>'}</span></div><button class="btn sec sm" data-act="endForm">${c.geo?'Atualizar':'Registrar'}</button></div></div><p class="sm mute">A localização é opcional. Registre quando estiver no ateliê.</p>`],
+ aval:['Avaliações e especialidades',`<div class="card"><div class="row"><div class="big">${nf(n)}</div><div class="sp">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div><h2>Avaliações recebidas</h2><div class="card">${avList(c)}</div>`],
+ plano:['Assinatura',`<div class="card plan"><div class="row"><b class="sp" style="font-size:20px">Alfinete Profissional</b><span class="sup">Suposição</span></div><div class="big" style="margin-top:6px">R$ 29,90<span style="font-size:16px;font-weight:600"> por mês</span></div><p>${pl.status} desde ${fdl(pl.desde)} · próxima cobrança em ${fdl(pl.prox)}</p><ul><li>Clientes e fichas de medidas ilimitadas</li><li>Agenda de entregas e orçamentos com fotos</li><li>Perfil na busca com avaliações</li><li>30 dias grátis para começar</li></ul><button class="btn" style="background:#EDE4D3;color:#2E3330" data-act="plano">Gerenciar assinatura</button></div>`]}};
+V['k-pf']=k=>{const c=cost(S.me.cos),[t,b]=pfSec(c)[k]||pfSec(c).end;return `${backBtn()}<h1>${t}</h1>${b}`};
 V['k-perfil']=()=>{
- const c=cost(S.me.cos),n=nota(c),pl=c.plano,op=U.pf||'';
+ const c=cost(S.me.cos),n=nota(c),pl=c.plano;
  const falta=!endOk(c)&&!c.geo?'Falta o endereço e a localização':!endOk(c)?'Falta o endereço':!c.geo?'Falta a localização':'';
- const sec=(k,icn,tit,sub,body,dot)=>`<button class="card pfb${op===k?' on':''}" data-act="pf" data-v="${k}" aria-expanded="${op===k}"><span class="pfi">${ic(icn)}${dot?'<span class="pdot2"></span>':''}</span><span class="sp"><b>${tit}</b><span class="sm ${dot?'pfw':'mute'}" style="display:block">${sub}</span></span><span class="chev">${ic('next')}</span></button>${op===k?`<div class="pfc">${body}</div>`:''}`;
- const nav=(icn,tit,sub,attr)=>`<button class="card pfb" ${attr}><span class="pfi">${ic(icn)}</span><span class="sp"><b>${tit}</b><span class="sm mute" style="display:block">${sub}</span></span><span class="chev">${ic('next')}</span></button>`;
+ const nav=(icn,tit,sub,attr,dot)=>`<button class="card pfb" ${attr}><span class="pfi">${ic(icn)}${dot?'<span class="pdot2"></span>':''}</span><span class="sp"><b>${tit}</b><span class="sm ${dot?'pfw':'mute'}" style="display:block">${sub}</span></span><span class="chev">${ic('next')}</span></button>`;
  return `<div class="row" style="margin:4px 0 12px"><div class="av lg">${ini(c.nome)}</div><div class="sp"><h1 style="margin:0">${esc(c.nome)}</h1><div class="mute">${esc(loc(c))}</div></div></div>
  ${falta?`<div class="card pendc"><div class="row" style="gap:10px;align-items:flex-start"><span class="pdot"></span><div class="sp"><b>Complete seu cadastro</b><p class="sm" style="margin:4px 0 10px">${falta} do ateliê. Com eles, as clientes encontram você na busca por perto.</p><button class="btn sm" data-act="endForm">Completar agora</button></div></div></div>`:''}
-<div class="card" style="padding-top:4px"><div class="lv" style="border:0"><div class="sp"><span class="lb">Celular</span><span class="vl">${fmtWa(c.wa)}</span></div><button class="btn sec sm" data-act="trocaTel">Alterar</button></div><p class="sm mute" style="margin:0">Para trocar o celular é preciso confirmar o novo número com um código.</p></div>
- ${sec('end','pin','Endereço e localização',falta||esc(c.rua),`<div class="card" style="padding-top:4px;padding-bottom:4px"><div class="lv"><div class="sp"><span class="lb">Endereço do ateliê</span><span class="vl">${endOk(c)?`${esc(c.rua)}<br><span style="font-weight:500">${esc(loc(c))}</span>`:'<span class="mute" style="font-weight:500">Não informado</span>'}</span></div><button class="btn sec sm" data-act="endForm">${endOk(c)?'Alterar':'Informar'}</button></div><div class="lv"><div class="sp"><span class="lb">Localização</span><span class="vl">${c.geo?`Registrada em ${fd(c.geo.em)}`:'<span class="mute" style="font-weight:500">Não registrada</span>'}</span></div><button class="btn sec sm" data-act="endForm">${c.geo?'Atualizar':'Registrar'}</button></div></div>`,!!falta)}
- ${sec('aval','star','Avaliações e especialidades',`${nf(n)} · ${c.av.length} avaliações`,`<div class="card"><div class="row"><div class="big">${nf(n)}</div><div class="sp">${stars(n)}<div class="sm mute">${c.av.length} avaliações</div></div></div><div class="tags">${c.esp.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div></div><div class="card">${avList(c)}</div>`)}
+ <div class="card" style="padding-top:4px"><div class="lv" style="border:0"><div class="sp"><span class="lb">Celular</span><span class="vl">${fmtWa(c.wa)}</span></div><button class="btn sec sm" data-act="trocaTel">Alterar</button></div><p class="sm mute" style="margin:0">Para trocar o celular é preciso confirmar o novo número com um código.</p></div>
+ ${nav('pin','Endereço e localização',falta||esc(c.rua),'data-go="k-pf" data-p="end"',!!falta)}
+ ${nav('star','Avaliações e especialidades',`${nf(n)} · ${c.av.length} avaliações`,'data-go="k-pf" data-p="aval"')}
  ${nav('eye','Saiba como o cliente te vê','Seu perfil na busca das clientes',`data-go="c-cost" data-p="${c.id}"`)}
  ${nav('list','Serviços e preços padrão',`${S.serv.length} serviços cadastrados`,'data-go="k-servicos"')}
- ${sec('plano','card','Assinatura',`Alfinete Profissional · ${pl.status}`,`<div class="card plan"><div class="row"><b class="sp" style="font-size:20px">Alfinete Profissional</b><span class="sup">Suposição</span></div><div class="big" style="margin-top:6px">R$ 29,90<span style="font-size:16px;font-weight:600"> por mês</span></div><p>${pl.status} desde ${fdl(pl.desde)} · próxima cobrança em ${fdl(pl.prox)}</p><ul><li>Clientes e fichas de medidas ilimitadas</li><li>Agenda de entregas e orçamentos com fotos</li><li>Perfil na busca com avaliações</li><li>30 dias grátis para começar</li></ul><button class="btn" style="background:#EDE4D3;color:#2E3330" data-act="plano">Gerenciar assinatura</button></div>`)}
+ ${nav('card','Assinatura',`Alfinete Profissional · ${pl.status}`,'data-go="k-pf" data-p="plano"')}
  ${nav('info','Sobre este protótipo','Como testar e o que ainda é suposição','data-act="sobre"')}
  <button class="btn sec full" style="margin-top:6px" data-act="sair">Sair da conta</button>`;
 };
@@ -564,6 +572,7 @@ function render(top=true){
  tabs.innerHTML=TABS[U.perfil].map(([v,l,i])=>`<button data-tab="${v}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}${l}${v==='c-home'&&un?`<span class="badge">${un}</span>`:''}${v==='k-perfil'&&faltaEnd(cost(S.me.cos))?'<span class="pend" aria-label="Cadastro incompleto"></span>':''}</button>`).join('');
  document.getElementById('b-cli').setAttribute('aria-pressed',U.perfil==='cliente');
  document.getElementById('b-cos').setAttribute('aria-pressed',U.perfil==='costureira');
+ if(U.anim){const a=U.anim;U.anim=null;app.classList.remove('sl-fwd','sl-back');void app.offsetWidth;app.classList.add(a==='fwd'?'sl-fwd':'sl-back')}
  if(top)window.scrollTo(0,0);
 }
 const openSheet=(h,mid)=>{panel.innerHTML=h;sheet.classList.toggle('mid',!!mid);sheet.hidden=false};
@@ -614,7 +623,7 @@ function entrar(){const a=U.auth;let msg;
  else{let c=S.cli.find(x=>x.wa===a.tel);if(c){const quem=c.cos.map(id=>cost(id).nome).join(' e ');if(c.origem==='costureira'&&!c.ativo){c.nome=a.nome||c.nome;c.ativo=true;msg=null;setTimeout(()=>openSheet(`<div class="okc">${ic('check')}</div><h1>Cadastro ligado à sua conta</h1><p>O cadastro feito por ${esc(quem)} agora é seu. Suas sacolas e medidas já estão aqui.</p><button class="btn full" data-act="fechar">Continuar</button>`,1),50)}else msg='Esse celular já tinha conta. Você entrou nela.';c.ok=true}else{c={id:'cl'+Date.now(),nome:a.nome,wa:a.tel,bairro:'',cidade:'',obs:'',cos:[],med:{},medEm:null,perguntaEm:dia(0),alerta:null,ok:true,origem:'cliente',ativo:true};S.cli.push(c);msg=`Conta criada! Bem-vinda, ${first(a.nome)}.`}S.me.cli=c.id;U.perfil='cliente'}
  S.onb=true;S.visto=true;save();U.auth=null;U.hist=[];U.tab=U.view=ROOT[U.perfil];U.p=null;U.draft=null;U.dia=null;render();if(msg)toast(msg);if(U.perfil==='cliente')avisosCliente()}
 const A={
- back(){const h=U.hist.pop();if(h){U.view=h[0];U.p=h[1]}else{U.view=U.tab;U.p=null}render()},
+ back(){U.anim='back';const h=U.hist.pop();if(h){U.view=h[0];U.p=h[1]}else{U.view=U.tab;U.p=null}render()},
  perfil(t){push.hidden=true;U.perfil=t.dataset.v;U.tab=U.view=ROOT[U.perfil];U.p=null;U.hist=[];U.dia=null;U.todas=false;if(!S.visto){S.visto=true;save()}try{history.replaceState(null,'','#'+U.perfil)}catch(e){}closeSheet();render();if(U.perfil==='cliente')avisosCliente()},
  sobre,fechar:closeSheet,
  verPed(t){closeSheet();U.hist=[];U.tab='c-home';U.view='c-pedido';U.p=t.dataset.p;render()},
@@ -690,7 +699,6 @@ const A={
  fotoPed(t){U.ft={k:'p',p:t.dataset.p,i:+t.dataset.i};file.click()},
  fotoCli(){U.ft={k:'c'};file.click()},
  endForm(){endSheet()},
- pf(t){U.pf=U.pf===t.dataset.v?'':t.dataset.v;render(false)},
  convite(t){const c=cli(t.dataset.p);openSheet(`<h1>Convite para o app</h1><p class="mute">Peça para ${esc(first(c.nome))} instalar o Alfinete e acompanhar o serviço.</p>${conviteWa(c)}<button class="btn sec full" data-act="fechar">Agora não</button>`)},
  geoAtual(){const g=U.geoTmp;if(!navigator.geolocation){toast('Este aparelho não informa a localização');return}const b=document.getElementById('geo-st');if(b)b.textContent='Buscando a localização…';
   navigator.geolocation.getCurrentPosition(pos=>{U.geoTmp={lat:+pos.coords.latitude.toFixed(5),lng:+pos.coords.longitude.toFixed(5),em:dia(0)};const e=document.getElementById('geo-st');if(e)e.innerHTML=geoTxt(U.geoTmp);toast('Localização capturada')},
@@ -722,7 +730,7 @@ document.addEventListener('click',e=>{
  const snd=e.target.closest('[data-send]');if(snd){salvarDraft(1);setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
  const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
  if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();if(t.dataset.tab==='k-perfil'&&faltaEnd(cost(S.me.cos)))endSheet();return}
- if(t.dataset.go){U.hist.push([U.view,U.p]);U.view=t.dataset.go;U.p=t.dataset.p||null;render();return}
+ if(t.dataset.go){U.anim='fwd';U.hist.push([U.view,U.p]);U.view=t.dataset.go;U.p=t.dataset.p||null;render();return}
  const f=A[t.dataset.act];if(f){e.preventDefault();f(t)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg&&C[t.dataset.chg])C[t.dataset.chg](t);if(t.dataset.f)draftSet(t,true);
  if(t.dataset.sc){const s=S.serv.find(x=>x.id===t.dataset.id);if(s){if(t.dataset.sc==='v')s.v=parseFloat(t.value)||0;else s.nome=t.value.trim()||s.nome;save();toast('Serviço atualizado')}}});
