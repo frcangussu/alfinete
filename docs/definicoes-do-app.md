@@ -106,8 +106,10 @@ O orçamento tem quatro etapas, e a data de entrega é escolhida na penúltima, 
 
 ### Peças finalizadas e avisos à cliente
 
-- A costureira marca cada peça como finalizada, uma a uma. A cliente recebe um aviso a cada peça.
-- Quando todas as peças ficam prontas, o pedido passa para Pronto sozinho. A cliente recebe uma notificação no celular e, ao abrir o app, vê uma mensagem central em destaque.
+- A costureira marca cada peça como finalizada, uma a uma. Se a cliente usa o app (celular confirmado com código), recebe um aviso a cada peça.
+- Quando todas as peças ficam prontas, o pedido passa para Pronto sozinho.
+  - Cliente com o app confirmado: recebe uma notificação automática no celular e, ao abrir o app, vê uma mensagem central em destaque.
+  - Cliente sem o app (cadastrada pela costureira e ainda sem confirmar o celular): não recebe notificação. O app mostra à costureira a opção de avisar pelo WhatsApp, com a mensagem pronta e o link da sacola. A opção fica também na tela da sacola, que registra a data do aviso.
 - Depois da entrega, a costureira marca o pedido como entregue e a cliente pode avaliar.
 
 ### Agenda do dia

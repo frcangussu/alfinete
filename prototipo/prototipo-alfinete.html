@@ -300,6 +300,9 @@ if(location.hash==='#costureira'){U.perfil='costureira';U.tab=U.view='k-agenda'}
 
 const photo=(f,cls='')=>typeof f==='string'?`<div class="ph ${cls}"><img src="${esc(f)}" alt="Foto da peça"></div>`:`<div class="ph ${cls}" style="background:${f.bg}"><svg viewBox="0 0 60 60" width="72%" height="72%" aria-hidden="true"><path d="${GARM[f.k]||GARM.blusa}" fill="${f.c}" stroke="rgba(0,0,0,.3)" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`;
 const backBtn=()=>`<button class="back" data-act="back">${ic('back')}Voltar</button>`;
+const usaApp=c=>c.origem==='cliente'||!!c.ativo;
+const msgPronta=p=>{const c=cli(p.cl);return `Olá, ${first(c.nome)}! Sua ${sacN(p).toLowerCase()} (${resumo(p)}) está pronta para retirar. Acompanhe pelo app Alfinete: ${DL}${p.code}`};
+const avisoWa=p=>`<div class="bubble" style="margin:10px 0;text-align:left">${esc(msgPronta(p))}</div><a class="btn wa full" href="${waLink(cli(p.cl).wa,msgPronta(p))}" target="_blank" rel="noopener" data-avisa="${p.id}">${ic('wa')}Avisar pelo WhatsApp</a>`;
 const waBtn=(n,msg,small)=>`<a class="btn wa${small?' ico':' full'}" href="${waLink(n,msg)}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${ic('wa')}${small?'':'Conversar no WhatsApp'}</a>`;
 const steps=p=>{const x=STI[p.st];return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=x?'on':''}"></i>`).join('')}</div><div class="steplab"><span>Orçado</span><span>Em costura</span><span>Pronto</span><span>Entregue</span></div>`};
 const prog=p=>{const d=p.it.filter(i=>i.done).length;return `<div class="sm" style="margin-top:6px">${d} de ${p.it.length} ${p.it.length>1?'peças finalizadas':'peça finalizada'}</div><div class="pbar"><i style="width:${Math.round(d/p.it.length*100)}%"></i></div>`};
@@ -403,7 +406,7 @@ V['k-pedido']=id=>{
  return `${backBtn()}<div class="sachd"><h1 style="margin:0">${sacN(p)}</h1><div class="entchip"><span class="sm mute">${fim?'Entregue':'Entrega'}</span><b>${DWL[pd(fim?(p.fim||p.ent):p.ent).getDay()].slice(0,3)}, ${fd(fim?(p.fim||p.ent):p.ent)}</b></div>${fim?'':`<label class="btn sec ico entpen" title="Alterar data de entrega" aria-label="Alterar data de entrega">${ic('edit')}<input type="date" id="k-ent" data-chg="ent" data-p="${p.id}" value="${p.ent}" min="${minEnt()}" onclick="try{this.showPicker()}catch(e){}"></label>`}</div><p class="mute" style="margin:2px 0 12px">${esc(resumo(p))}</p>
  <div class="card"><div class="row"><div class="av">${ini(c.nome)}</div><button data-go="k-cliente" data-p="${c.id}" style="all:unset;cursor:pointer;flex:1"><b>${esc(c.nome)}</b><div class="sm mute">Ver ficha e medidas</div></button>${waBtn(c.wa,msg,1)}</div>${c.alerta?`<p class="sm" style="margin-top:10px"><span class="tag rosa">Conferir medidas</span> ${alertTxt(c.alerta)}</p>`:''}</div>
  <div class="card">${p.st!=='concluido'?prog(p):''}${steps(p)}
- ${p.st==='pronto'?`<button class="btn full" style="margin-top:12px" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button><p class="sm mute">Ao entregar, a cliente recebe o pedido de avaliação.</p>`:p.st==='concluido'?`<p class="sm" style="margin-top:12px">Entregue em ${fdl(p.fim||p.ent)}.</p>`:`<p class="sm mute" style="margin-top:10px">Marque cada peça quando terminar. A cliente é avisada a cada peça, e quando todas ficam prontas a sacola passa para Pronta.</p>`}</div>
+ ${p.st==='pronto'?`${usaApp(c)?`<p class="sm" style="margin:12px 0 0">${ic('bell')} ${esc(first(c.nome))} recebeu uma notificação automática de que a sacola está pronta.</p>`:`<div class="card alert" style="margin:12px 0 0"><b>${esc(first(c.nome))} ainda não usa o app</b><p class="sm" style="margin:4px 0 0">${p.avisoWa?`Aviso enviado pelo WhatsApp em ${fd(p.avisoWa)}.`:'Ela não recebe notificação. Avise pelo WhatsApp que a sacola está pronta.'}</p>${avisoWa(p)}</div>`}<button class="btn full" style="margin-top:12px" data-act="status" data-p="${p.id}" data-v="concluido">Marcar como entregue</button><p class="sm mute">Ao entregar, a cliente recebe o pedido de avaliação.</p>`:p.st==='concluido'?`<p class="sm" style="margin-top:12px">Entregue em ${fdl(p.fim||p.ent)}.</p>`:`<p class="sm mute" style="margin-top:10px">Marque cada peça quando terminar. A cliente é avisada a cada peça, e quando todas ficam prontas a sacola passa para Pronta.</p>`}</div>
  <h2>Peças e serviços</h2><div class="card">${pecas(p,'k')}<div class="tot"><span>Total</span><span>${brl(total(p))}</span></div></div>
  ${p.st==='concluido'?(p.av?`<h2>Avaliação da cliente</h2><div class="card">${stars(p.av.e)}${p.av.t?`<p>${esc(p.av.t)}</p>`:''}</div>`:'<p class="mute">Aguardando a avaliação da cliente.</p>'):''}`;
 };
@@ -587,8 +590,11 @@ const A={
  todas(){U.todas=!U.todas;render()},
  status(t){const p=ped(t.dataset.p);p.st=t.dataset.v;if(p.st==='concluido'){p.fim=dia(0);notify(p,'entregue',`${sacN(p)} entregue: ${resumo(p)}. Conte como foi avaliando a costureira.`)}save();render(false);toast('Sacola entregue. A cliente vai poder avaliar.')},
  pecaOk(t){const p=ped(t.dataset.p),it=p.it[+t.dataset.i],me=cost(S.me.cos);it.done=!it.done;
-  if(it.done){const all=p.it.every(i=>i.done);notify(p,'peca',`${first(me.nome)} finalizou a peça ${it.peca} (${it.servs.map(s=>s.nome).join(', ')}).`,+t.dataset.i);
-   if(all){p.st='pronto';notify(p,'pronto',`${first(me.nome)} finalizou todas as peças da ${sacN(p).toLowerCase()}. Combine a retirada.`);toast('Todas as peças prontas. A cliente recebeu o aviso.')}else toast('Peça finalizada. A cliente foi avisada.')}
+  if(it.done){const all=p.it.every(i=>i.done),c=cli(p.cl),app=usaApp(c);
+   if(app)notify(p,'peca',`${first(me.nome)} finalizou a peça ${it.peca} (${it.servs.map(s=>s.nome).join(', ')}).`,+t.dataset.i);
+   if(all){p.st='pronto';if(app){notify(p,'pronto',`${first(me.nome)} finalizou todas as peças da ${sacN(p).toLowerCase()}. Combine a retirada.`);toast('Todas as peças prontas. A cliente recebeu uma notificação.')}
+    else{save();render(false);openSheet(`<div class="okc">${ic('check')}</div><h1>Sacola pronta!</h1><p>${esc(first(c.nome))} ainda não usa o app Alfinete, então não recebe notificação. Avise pelo WhatsApp que os serviços foram concluídos.</p>${avisoWa(p)}<button class="btn sec full" data-act="fechar">Agora não</button>`,1);return}}
+   else toast(app?'Peça finalizada. A cliente foi avisada.':'Peça finalizada.')}
   else{if(p.st==='pronto')p.st='costura';S.notif=S.notif.filter(n=>!(n.p===p.id&&!n.lida&&(n.tipo==='pronto'||n.ti===+t.dataset.i)));toast('Peça voltou para em costura')}
   save();render(false)},
  conferido(t){const c=cli(t.dataset.p);c.alerta=null;c.medEm=dia(0);save();render(false);toast('Medidas marcadas como conferidas')},
@@ -659,6 +665,7 @@ function draftSet(t,chg){const d=U.draft;if(!d)return;const f=t.dataset.f;
 }
 
 document.addEventListener('click',e=>{
+ const av=e.target.closest('[data-avisa]');if(av){const p=ped(av.dataset.avisa);p.avisoWa=dia(0);save();setTimeout(()=>{if(!sheet.hidden)sheet.hidden=true;render(false);toast('Aviso de sacola pronta enviado')},150);return}
  const snd=e.target.closest('[data-send]');if(snd){salvarDraft(1);setTimeout(()=>{render();toast('Orçamento salvo. Confira o envio no WhatsApp.')},150);return}
  const t=e.target.closest('[data-tab],[data-go],[data-act]');if(!t)return;
  if(t.dataset.tab){U.hist=[];U.tab=U.view=t.dataset.tab;U.p=null;U.dia=null;U.todas=false;render();return}
