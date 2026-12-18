@@ -236,7 +236,7 @@ const MED=[['busto','Busto'],['cintura','Cintura'],['quadril','Quadril'],['ombro
 const MUD=['Ganho de peso','Perda de peso','Gravidez ou pós-parto','Outro motivo'];
 const STL={costura:'Em costura',pronto:'Pronto',concluido:'Entregue'};
 const STI={costura:1,pronto:2,concluido:3};
-const etapa=p=>p.st==='concluido'?['verde','Entregue']:p.st==='pronto'?['verde','Pronta']:p.ent<dia(0)?['verm','Atrasada']:p.ent===dia(0)?['amar','Entrega hoje']:['azul','Em costura'];
+const etapa=p=>p.st==='concluido'?['verde','Entregue']:p.st==='pronto'?['verde','Pronta']:p.ent<dia(0)?['verm','Em Atraso']:p.ent===dia(0)?['amar','Entrega hoje']:['azul','Em costura'];
 const ETI={verm:'alert',amar:'clock',azul:'needle',verde:'check'};
 const estH=p=>{const [c,t]=etapa(p);return `<h2 class="esth ${c}"><span class="ei">${ic(p.st==='concluido'?'bag':ETI[c])}</span>${t}</h2>`};
 const selo=(p,lg)=>{const [c,t]=etapa(p);return `<span class="selo ${c}${lg?' lg':''}"><i></i>${t}</span>`};
@@ -439,7 +439,7 @@ V['k-agenda']=()=>{
  ${dia(0)!==d&&diff(d)>0&&!util(dia(0))&&d===hojeUtil()?`<p class="sm mute">Hoje não é dia útil. Mostrando o próximo dia de entregas.</p>`:''}
  <div class="kpis"><div><b>${doDia.length}</b>${doDia.length===1?'entrega':'entregas'}</div><div><b>${pok}/${pcs}</b>peças prontas</div><div><b>${brl(doDia.reduce((s,p)=>s+total(p),0)).replace(',00','')}</b>a receber</div></div>
  ${lista.map(card).join('')||'<div class="card"><p class="mute" style="margin:0">Nenhuma entrega marcada para este dia.</p></div>'}
- ${atr.length&&!ehHoje?`<h2>Atrasados <span class="sm mute">(${atr.length})</span></h2>${atr.map(card).join('')}`:''}
+ ${atr.length&&!ehHoje?`<h2>Em atraso <span class="sm mute">(${atr.length})</span></h2>${atr.map(card).join('')}`:''}
  <div class="g2" style="margin-top:12px"><button class="btn sec" data-act="todas">Próximas entregas</button><button class="btn" data-act="novoOrc">${ic('plus')}Orçamento</button></div>`;
 };
 V['k-pedido']=id=>{
